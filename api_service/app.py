@@ -26,6 +26,11 @@ class TokenResponse(BaseModel):
     max_usage: int
 
 
+@APP.get("/")
+async def root():
+    return {"message": "Welcome to Recipe Transformer API"}
+
+
 # 创建一个后台任务函数
 async def process_recipe_task(pasted_text: str, notion_api_key: str, database_id: str, token: str):
     """在后台处理食谱"""
