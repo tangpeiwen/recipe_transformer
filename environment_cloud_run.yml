@@ -1,0 +1,27 @@
+name: multimodal
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pillow
+  - typer
+  - regex
+  - pandas
+  - pyarrow
+  - tenacity
+  - python-dotenv
+  - fastapi
+  - uvicorn
+  - beautifulsoup4
+  - openai
+  - pip:
+      - google-cloud-aiplatform>=1.38
+      - db-dtypes
+      - anthropic
+      - notion-client==2.2.1
+      - oss2
+      - aiohttp
+      - google-maps-places
+      - pymongo[srv]
+      - cloudinary
