@@ -86,3 +86,6 @@ package-lock.json
 # Misc
 .DS_Store
 Thumbs.db
+
+.flake8
+.pre-commit-config.yaml
