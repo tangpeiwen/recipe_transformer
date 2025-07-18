@@ -114,10 +114,9 @@ def create_notion_recipe(
 
     children = []
 
-    # 如果是视频内容，直接添加描述作为正文
+    # 如果是微信公众号内容，处理微信文章的原始内容
     if source == "微信公众号" and content_blocks:
         image_index = 0
-        # 处理微信文章的原始内容
         for block in content_blocks:
             if block.type == "title":
                 children.append(
@@ -202,6 +201,104 @@ def create_notion_recipe(
                     }
                 )
         children.append({"object": "block", "type": "divider", "divider": {}})
+    
+    # 处理下厨房内容
+    elif source == "下厨房" and content_blocks:
+        # 添加原料部分
+        children.extend([
+            {
+                "object": "block",
+                "type": "heading_2",
+                "heading_2": {"rich_text": [{"type": "text", "text": {"content": "原料"}}]},
+            }
+        ])
+        
+        # 添加原料列表
+        if recipe["ingredients_with_quantity"]:
+            for item in recipe["ingredients_with_quantity"]:
+                children.append({
+                    "object": "block",
+                    "type": "bulleted_list_item",
+                    "bulleted_list_item": {
+                        "rich_text": [{"type": "text", "text": {"content": f"{item['name']}: {item['quantity']}"}}]
+                    },
+                })
+        
+        # 添加调料部分（如果有）
+        if recipe["seasonings_with_quantity"]:
+            children.extend([
+                {
+                    "object": "block",
+                    "type": "heading_2",
+                    "heading_2": {"rich_text": [{"type": "text", "text": {"content": "调料"}}]},
+                }
+            ])
+            
+            for item in recipe["seasonings_with_quantity"]:
+                children.append({
+                    "object": "block",
+                    "type": "bulleted_list_item",
+                    "bulleted_list_item": {
+                        "rich_text": [{"type": "text", "text": {"content": f"{item['name']}: {item['quantity']}"}}]
+                    },
+                })
+        
+        # 添加步骤部分
+        children.extend([
+            {
+                "object": "block",
+                "type": "heading_2",
+                "heading_2": {"rich_text": [{"type": "text", "text": {"content": "步骤"}}]},
+            }
+        ])
+        
+        # 处理步骤和图片
+        step_num = 1
+        text_blocks = []
+        image_blocks = []
+        
+        # 先收集所有文本和图片块
+        for block in content_blocks:
+            if block.type == "subtitle":
+                text_blocks.append(block)
+            elif block.type == "text":
+                text_blocks.append(block)
+            elif block.type == "image":
+                image_blocks.append(block)
+        
+        # 添加步骤文本
+        for i, step in enumerate(recipe["steps"]):
+            children.append({
+                "object": "block",
+                "type": "numbered_list_item",
+                "numbered_list_item": {"rich_text": [{"type": "text", "text": {"content": step}}]},
+            })
+            
+            # 如果有对应的图片，添加在步骤后面
+            if i < len(image_blocks):
+                children.append({
+                    "object": "block",
+                    "type": "image",
+                    "image": {"type": "external", "external": {"url": image_blocks[i].content}},
+                })
+        
+        # 添加分隔线
+        children.append({"object": "block", "type": "divider", "divider": {}})
+        
+        # 添加原始内容
+        if description:
+            children.extend([
+                {
+                    "object": "block",
+                    "type": "heading_2",
+                    "heading_2": {"rich_text": [{"text": {"content": "原始内容"}}]},
+                },
+                {
+                    "object": "block",
+                    "type": "paragraph",
+                    "paragraph": {"rich_text": [{"text": {"content": description}}]},
+                }
+            ])
 
     else:
         if recipe["ingredients_with_quantity"]:
@@ -310,34 +407,6 @@ def create_notion_recipe(
                     for step in recipe["steps"]
                 ]
             )
-
-        # if source == "小红书" and description:
-
-        #     children.extend([
-        #             {
-        #                 "object": "block",
-        #                 "type": "divider",
-        #                 "divider": {}
-        #             },
-        #             {
-        #                 "object": "block",
-        #                 "type": "heading_2",
-        #                 "heading_2": {
-        #                     "rich_text": [{"text": {"content": "原始内容"}}]
-        #                 }
-        #             }
-        #         ])
-
-        #     # 分割并验证描述文本
-        #     text_chunks = split_text(description)
-        #     for chunk in text_chunks:
-        #             children.append({
-        #                 "object": "block",
-        #                 "type": "paragraph",
-        #                 "paragraph": {
-        #                     "rich_text": [{"text": {"content": chunk}}]
-        #                 }
-        #             })
 
         # 如果有原始描述内容，添加到页面
         if description:

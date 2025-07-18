@@ -46,13 +46,78 @@ def main(
         LOGGER.info(f"Extracted description: {description[:20]}")
 
         content_type = content["type"]
+        
+        # 获取内容块
+        content_blocks = content.get("content_blocks", [])
+        LOGGER.info(f"Extracted {len(content_blocks)} content blocks")
 
         # 处理图片
         LOGGER.info("Processing images")
         uploaded_urls = process_image_urls(images, folder_name=source.get_source_name())
         LOGGER.debug(f"Uploaded {len(uploaded_urls)} images")
 
-        if content_type == "视频":
+        # 如果是下厨房内容，直接使用提取的结构化数据
+        if source.get_source_name() == "下厨房":
+            LOGGER.info("Processing Xiachufang content")
+            
+            # 如果有步骤图片，确保它们也被处理
+            step_image_urls = []
+            for block in content_blocks:
+                if block.type == "image" and block.content:
+                    processed_url = process_image_urls([block.content], folder_name=source.get_source_name())
+                    if processed_url:
+                        block.content = processed_url[0]
+                        step_image_urls.append(processed_url[0])
+            
+            # 合并所有图片URL
+            all_image_urls = uploaded_urls + step_image_urls if step_image_urls else uploaded_urls
+            
+            # 从提取的内容中构建原料和步骤
+            ingredients = []
+            steps = []
+            
+            # 获取原料列表
+            if "ingredients" in content:
+                ingredients = [f"{ing.name}: {ing.amount}" for ing in content["ingredients"]]
+            
+            # 获取步骤文本
+            for block in content_blocks:
+                if block.type == "text":
+                    steps.append(block.content)
+            
+            # 创建不需要AI处理的菜谱数据
+            recipe_data = {
+                "type": "",
+                "ingredients": [ing.name for ing in content.get("ingredients", [])],
+                "seasonings": [],
+                "special_tips": "",
+                "ingredients_with_quantity": [{"name": ing.name, "quantity": ing.amount} for ing in content.get("ingredients", [])],
+                "seasonings_with_quantity": [],
+                "steps": steps,
+            }
+            
+            new_page = create_notion_recipe(
+                title,
+                source.get_source_name(),
+                recipe_data,
+                content_type=content_type,
+                url=url,
+                notion_api_key=notion_api_key,
+                database_id=database_id,
+                image_urls=all_image_urls,
+                description=description,
+                content_blocks=content_blocks,
+            )
+            LOGGER.info("Successfully created Notion page")
+            
+            return {
+                "title": title,
+                "source": source.get_source_name(),
+                "images": all_image_urls,
+                "notion_page_url": new_page["url"],
+            }
+            
+        elif content_type == "视频":
             LOGGER.info("Processing video content")
             empty_recipe = {
                 "type": "",
@@ -95,7 +160,8 @@ def main(
                 database_id=database_id,
                 image_urls=uploaded_urls,
                 description=description,
-                content_blocks=content.get("content_blocks", []),  # 添加这行
+                content_blocks=content_blocks,
+                # content_blocks=content.get("content_blocks", []),  # 添加这行
             )
             LOGGER.info("Successfully created Notion page")
             LOGGER.debug(f"Notion page URL: {new_page.get('url', '')}")

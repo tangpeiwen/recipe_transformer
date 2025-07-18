@@ -17,7 +17,8 @@ class XiachufangSource(ContentSource):
         return "下厨房"
 
     def extract_url(self, text: str) -> Optional[str]:
-        url_pattern = r"(https?://www\.xiachufang\.com/recipe/\d+/)"
+        # 支持PC版和移动版URL
+        url_pattern = r"(https?://(?:www|m)\.xiachufang\.com/recipe/\d+/)"
         match = re.search(url_pattern, text)
         return match.group(1) if match else None
 
@@ -25,8 +26,13 @@ class XiachufangSource(ContentSource):
         """提取下厨房菜谱内容"""
         try:
             LOGGER.info(f"Extracting content from Xiachufang URL: {url}")
-            headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
-            response = requests.get(url, headers=headers)
+            
+            # 将URL转换为移动版URL，以获取更好的内容结构
+            mobile_url = self._convert_to_mobile_url(url)
+            LOGGER.info(f"Using mobile URL for extraction: {mobile_url}")
+            
+            headers = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1"}
+            response = requests.get(mobile_url, headers=headers)
             soup = BeautifulSoup(response.text, "html.parser")
 
             # 提取标题
@@ -54,68 +60,107 @@ class XiachufangSource(ContentSource):
                 "ingredients": ingredients,
             }
         except Exception as e:
+            LOGGER.error(f"Failed to extract Xiachufang content: {e}", exc_info=True)
             raise Exception(f"Failed to extract Xiachufang content: {e}")
+
+    def _convert_to_mobile_url(self, url: str) -> str:
+        """将PC版URL转换为移动版URL"""
+        return re.sub(r"https?://www\.", "https://m.", url)
 
     def _extract_title(self, soup) -> str:
         """提取标题"""
-        title = soup.find("h1", class_="page-title")
+        # 移动版标题
+        title = soup.find("h1", class_="recipe-name")
         if title:
             return title.get_text(strip=True)
+            
         return "Untitled Recipe"
 
     def _extract_cover_image(self, soup) -> Optional[str]:
         """提取主图"""
-        cover = soup.find("div", class_="cover")
+        # 移动版主图
+        cover = soup.select_one(".recipe-cover img")
         if cover:
-            img = cover.find("img")
-            if img:
-                return self._process_image_url(img)
+            return self._process_image_url(cover)
+                
         return None
 
     def _extract_description(self, soup) -> str:
         """提取简介"""
-        desc = soup.find("div", class_="desc")
+        # 移动版简介
+        desc = soup.find("section", class_="recipe-desc")
         if desc:
             return desc.get_text(strip=True)
+            
         return ""
 
     def _extract_ingredients(self, soup) -> List[Ingredient]:
         ingredients = []
-        ings_table = soup.find("div", class_="ings").find("table")
-        if ings_table:
-            for row in ings_table.find_all("tr"):
-                name_cell = row.find("td", class_="name")
-                unit_cell = row.find("td", class_="unit")
-                if name_cell and unit_cell:
-                    # 获取文本内容，移除多余空白
-                    name = name_cell.get_text(strip=True)
-                    amount = unit_cell.get_text(strip=True)
+        
+        # 移动版用料
+        ing_section = soup.find("section", id="ings")
+        if ing_section:
+            ing_lines = ing_section.find_all("a", class_="ing-line")
+            for ing_line in ing_lines:
+                name_div = ing_line.find("div", class_="ing-name")
+                amount_div = ing_line.find("div", class_="ing-amount")
+                if name_div and amount_div:
+                    name = name_div.get_text(strip=True)
+                    amount = amount_div.get_text(strip=True)
                     ingredients.append(Ingredient(name=name, amount=amount))
+                    LOGGER.debug(f"Added ingredient: {name} - {amount}")
 
         return ingredients
 
     def _extract_steps(self, soup) -> List[ContentBlock]:
         """提取步骤"""
         blocks = []
-        steps = soup.find("div", class_="steps")
-        if steps:
-            for step in steps.find_all("li", class_="container"):
-                # 提取步骤文本
-                text = step.find("p", class_="text")
-                if text:
-                    blocks.append(ContentBlock(type="text", content=text.get_text(strip=True)))
-
+        
+        # 移动版步骤
+        recipe_steps = soup.find("div", class_="recipe-steps")
+        if recipe_steps:
+            steps = recipe_steps.find_all("div", class_="step")
+            for step in steps:
+                # 提取步骤标题
+                step_title = step.find("div", class_="sub-title")
+                if step_title:
+                    title_text = step_title.get_text(strip=True)
+                    blocks.append(ContentBlock(
+                        type="subtitle", 
+                        content=title_text
+                    ))
+                    LOGGER.debug(f"Added step title: {title_text}")
+                
                 # 提取步骤图片
-                img = step.find("img")
-                if img:
-                    img_url = self._process_image_url(img)
-                    if img_url:
-                        blocks.append(ContentBlock(type="image", content=img_url))
+                img_div = step.find("div", class_="step-cover")
+                if img_div:
+                    img = img_div.find("img")
+                    if img:
+                        img_url = self._process_image_url(img)
+                        if img_url:
+                            blocks.append(ContentBlock(type="image", content=img_url))
+                            LOGGER.debug(f"Added step image: {img_url}")
+                
+                # 提取步骤文本
+                text = step.find("p", class_="step-text")
+                if text:
+                    text_content = text.get_text(strip=True)
+                    blocks.append(ContentBlock(type="text", content=text_content))
+                    LOGGER.debug(f"Added step text: {text_content}")
+                    
         return blocks
 
     def _process_image_url(self, img_tag) -> Optional[str]:
         """处理图片URL，确保获取最高质量的图片"""
         src = img_tag.get("src")
+        if not src:
+            # 检查背景图片样式
+            style = img_tag.get("style")
+            if style:
+                bg_match = re.search(r"background-image:url\((.*?)\)", style)
+                if bg_match:
+                    src = bg_match.group(1)
+        
         if not src:
             return None
 
