@@ -1,8 +1,10 @@
 # SpecStory explanation file
-.specstory/.what-is-this.md
+.specstory/
+.history/
 
 # Python
 __pycache__/
+*.pyc
 *.py[cod]
 *$py.class
 *.so
