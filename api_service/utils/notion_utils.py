@@ -252,29 +252,35 @@ def create_notion_recipe(
             }
         ])
         
-        # 处理步骤和图片的对应关系
-        image_blocks = [block for block in content_blocks if block.type == "image"]
-
-        # 为每个步骤创建带编号的文本块和对应图片
-        for i, step in enumerate(recipe["steps"], 1):
-            # 添加带编号的步骤文本
-            children.append({
-                "object": "block",
-                "type": "paragraph",
-                "paragraph": {
-                    "rich_text": [
-                        {"type": "text", "text": {"content": f"{i}. "}, "annotations": {"bold": True}},
-                        {"type": "text", "text": {"content": step}}
-                    ]
-                },
-            })
-            
-            # 如果有对应的图片，添加在步骤后面
-            if i - 1 < len(image_blocks):
+        # 直接按照content_blocks的顺序处理，保持原有的步骤-图片对应关系
+        step_counter = 1
+        for block in content_blocks:
+            if block.type == "text":
+                # 添加带编号的步骤文本
+                children.append({
+                    "object": "block",
+                    "type": "paragraph",
+                    "paragraph": {
+                        "rich_text": [
+                            {"type": "text", "text": {"content": f"{step_counter}. "}, "annotations": {"bold": True}},
+                            {"type": "text", "text": {"content": block.content}}
+                        ]
+                    },
+                })
+                step_counter += 1
+            elif block.type == "image":
+                # 添加图片，紧跟在对应的步骤后面
                 children.append({
                     "object": "block",
                     "type": "image",
-                    "image": {"type": "external", "external": {"url": image_blocks[i - 1].content}},
+                    "image": {"type": "external", "external": {"url": block.content}},
+                })
+            elif block.type == "subtitle":
+                # 如果有子标题，也添加进去
+                children.append({
+                    "object": "block",
+                    "type": "heading_3",
+                    "heading_3": {"rich_text": [{"type": "text", "text": {"content": block.content}}]},
                 })
         
         # 添加分隔线
