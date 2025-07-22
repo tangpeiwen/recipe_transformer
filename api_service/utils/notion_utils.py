@@ -252,34 +252,29 @@ def create_notion_recipe(
             }
         ])
         
-        # 处理步骤和图片
-        step_num = 1
-        text_blocks = []
-        image_blocks = []
-        
-        # 先收集所有文本和图片块
-        for block in content_blocks:
-            if block.type == "subtitle":
-                text_blocks.append(block)
-            elif block.type == "text":
-                text_blocks.append(block)
-            elif block.type == "image":
-                image_blocks.append(block)
-        
-        # 添加步骤文本
-        for i, step in enumerate(recipe["steps"]):
+        # 处理步骤和图片的对应关系
+        image_blocks = [block for block in content_blocks if block.type == "image"]
+
+        # 为每个步骤创建带编号的文本块和对应图片
+        for i, step in enumerate(recipe["steps"], 1):
+            # 添加带编号的步骤文本
             children.append({
                 "object": "block",
-                "type": "numbered_list_item",
-                "numbered_list_item": {"rich_text": [{"type": "text", "text": {"content": step}}]},
+                "type": "paragraph",
+                "paragraph": {
+                    "rich_text": [
+                        {"type": "text", "text": {"content": f"{i}. "}, "annotations": {"bold": True}},
+                        {"type": "text", "text": {"content": step}}
+                    ]
+                },
             })
             
             # 如果有对应的图片，添加在步骤后面
-            if i < len(image_blocks):
+            if i - 1 < len(image_blocks):
                 children.append({
                     "object": "block",
                     "type": "image",
-                    "image": {"type": "external", "external": {"url": image_blocks[i].content}},
+                    "image": {"type": "external", "external": {"url": image_blocks[i - 1].content}},
                 })
         
         # 添加分隔线

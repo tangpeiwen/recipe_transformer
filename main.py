@@ -1,5 +1,4 @@
 import uvicorn
-from api_service.app import APP
 
 if __name__ == "__main__":
-    uvicorn.run(APP, host="0.0.0.0", port=8000)
+    uvicorn.run("api_service.app:APP", host="0.0.0.0", port=8000, reload=True)
