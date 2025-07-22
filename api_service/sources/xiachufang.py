@@ -121,17 +121,16 @@ class XiachufangSource(ContentSource):
         if recipe_steps:
             steps = recipe_steps.find_all("div", class_="step")
             for step in steps:
-                # 提取步骤标题
-                step_title = step.find("div", class_="sub-title")
-                if step_title:
-                    title_text = step_title.get_text(strip=True)
-                    blocks.append(ContentBlock(
-                        type="subtitle", 
-                        content=title_text
-                    ))
-                    LOGGER.debug(f"Added step title: {title_text}")
+                # 不提取步骤标题，跳过subtitle
                 
-                # 提取步骤图片
+                # 先提取步骤文本
+                text = step.find("p", class_="step-text")
+                if text:
+                    text_content = text.get_text(strip=True)
+                    blocks.append(ContentBlock(type="text", content=text_content))
+                    LOGGER.debug(f"Added step text: {text_content}")
+                
+                # 再提取步骤图片，确保图片在文本后面
                 img_div = step.find("div", class_="step-cover")
                 if img_div:
                     img = img_div.find("img")
@@ -140,13 +139,6 @@ class XiachufangSource(ContentSource):
                         if img_url:
                             blocks.append(ContentBlock(type="image", content=img_url))
                             LOGGER.debug(f"Added step image: {img_url}")
-                
-                # 提取步骤文本
-                text = step.find("p", class_="step-text")
-                if text:
-                    text_content = text.get_text(strip=True)
-                    blocks.append(ContentBlock(type="text", content=text_content))
-                    LOGGER.debug(f"Added step text: {text_content}")
                     
         return blocks
 

@@ -275,13 +275,6 @@ def create_notion_recipe(
                     "type": "image",
                     "image": {"type": "external", "external": {"url": block.content}},
                 })
-            elif block.type == "subtitle":
-                # 如果有子标题，也添加进去
-                children.append({
-                    "object": "block",
-                    "type": "heading_3",
-                    "heading_3": {"rich_text": [{"type": "text", "text": {"content": block.content}}]},
-                })
         
         # 添加分隔线
         children.append({"object": "block", "type": "divider", "divider": {}})
