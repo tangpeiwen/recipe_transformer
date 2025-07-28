@@ -20,14 +20,31 @@ class XiaohongshuSource(ContentSource):
         xhs_pattern = r"(https?://(?:www\.)?xiaohongshu\.com/discovery/item/[a-zA-Z0-9]+(?:\?[^，\s]+)?)"
         match = re.search(xhs_pattern, pasted_text)
 
-        if not match:
-            # 如果不是小红书链接，使用通用模式
-            url_pattern = r"(https?://[^，\s]+)"
-            match = re.search(url_pattern, pasted_text)
+        if match:
+            return match.group(1)
+
+        # 处理 xhslink.com 短链接
+        xhslink_pattern = r"(xhslink\.com/[^\s，]+)"
+        match = re.search(xhslink_pattern, pasted_text)
+        if match:
+            short_url = "https://" + match.group(1)
+            LOGGER.info(f"Found xhslink short URL: {short_url}")
+            # 获取重定向后的最终URL
+            final_url = self.get_final_url(short_url)
+            if final_url:
+                LOGGER.info(f"Resolved to final URL: {final_url}")
+                return final_url
+            else:
+                LOGGER.warning(f"Failed to resolve short URL: {short_url}")
+                return short_url
+
+        # 如果不是小红书链接，使用通用模式
+        url_pattern = r"(https?://[^，\s]+)"
+        match = re.search(url_pattern, pasted_text)
 
         return match.group(1) if match else None
 
-    def get_final_url(short_url):
+    def get_final_url(self, short_url: str) -> Optional[str]:
         try:
             response = requests.get(short_url, allow_redirects=True)
             response.raise_for_status()
