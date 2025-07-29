@@ -7,6 +7,7 @@ import logging
 from . import config
 from .transform_recipe import main
 from .utils.usage_tracker import UsageTracker
+from .sources.factory import ContentSourceFactory
 
 LOGGER = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -29,6 +30,34 @@ class TokenResponse(BaseModel):
 @APP.get("/")
 async def root():
     return {"message": "Welcome to Recipe Transformer API"}
+
+
+def get_recipe_info(pasted_text: str) -> Dict[str, Any]:
+    """获取食谱基本信息（标题等），用于立即返回"""
+    try:
+        # 获取对应的内容处理器
+        source = ContentSourceFactory.create_source(pasted_text)
+        if not source:
+            return {"error": "Unsupported content source"}
+
+        # 提取URL
+        url = source.extract_url(pasted_text)
+        if not url:
+            return {"error": "Failed to extract URL"}
+
+        # 提取内容（包含标题）
+        content = source.extract_content(url)
+        if not content:
+            return {"error": "Failed to extract content"}
+
+        return {
+            "title": content.get("title"),
+            "source": source.get_source_name(),
+            "content_type": content.get("type")
+        }
+    except Exception as e:
+        LOGGER.warning(f"Failed to get recipe info: {str(e)}")
+        return {"error": str(e)}
 
 
 # 创建一个后台任务函数
@@ -58,6 +87,7 @@ async def process_recipe(
     Returns:
     - status: 处理状态
     - message: 处理消息
+    - title: 菜谱标题（如果能提取到）
     """
     try:
         # 检查 token 使用限制
@@ -73,13 +103,26 @@ async def process_recipe(
 
         LOGGER.info(f"Received recipe request for database: {request.database_id}")
 
+        # 快速获取食谱基本信息
+        recipe_info = get_recipe_info(request.pasted_text)
+        LOGGER.info(f"Extracted recipe info: {recipe_info}")
+
         # 添加后台任务
         background_tasks.add_task(
             process_recipe_task, request.pasted_text, request.notion_api_key, request.database_id, token
         )
 
-        # 立即返回响应，不等待处理完成
-        return {"status": "success", "message": "Recipe processing started in background"}
+        # 立即返回响应，包含标题信息
+        response = {"status": "success", "message": "Recipe processing started in background"}
+        
+        # 如果成功提取到信息，添加到响应中
+        if "error" not in recipe_info:
+            if recipe_info.get("title"):
+                response["title"] = recipe_info["title"]
+            if recipe_info.get("source"):
+                response["source"] = recipe_info["source"]
+        
+        return response
 
     except Exception as e:
         LOGGER.error(f"Request handling failed: {str(e)}")
