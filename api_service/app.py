@@ -664,7 +664,7 @@ async def registration_page():
     </head>
     <body>
         <div class="container">
-            <h1>🍽 开启你的智能菜谱收藏工具</h1>
+            <h1>🍽 注册 </h1>
             <p class="subtitle">注册后获取专属 Token，用于自动保存菜谱的快捷指令</p>
             
             <form id="registerForm">
@@ -684,6 +684,8 @@ async def registration_page():
             
             <div class="link">
                 <a href="/usage">已有Token? 查看使用情况</a>
+                <span style="margin: 0 12px; color: #c5bb9a;">|</span>
+                <a href="/">回到主页</a>
             </div>
         </div>
         
@@ -709,10 +711,10 @@ async def registration_page():
                         resultDiv.className = 'result success';
                         resultDiv.innerHTML = 
                             `<h3>🎉 注册成功！</h3>
-                             <p><strong>您的 Token:</strong></p>
+                             <p><strong>你的 Token:</strong></p>
                              <code class="token-code">${result.token}</code>
                              <p><strong>使用次数限制:</strong> ${result.max_usage}</p>
-                             <p><strong>⚠️ 重要提醒:</strong> 请立即复制并保存好您的 Token，这是你唯一的访问凭证，页面刷新后将无法再次查看。</p>`;
+                             <p><strong>⚠️ 重要提醒:</strong> 请立即复制并保存好你的 Token，这是你唯一的访问凭证，页面刷新后将无法再次查看。</p>`;
                         document.getElementById('registerForm').style.display = 'none';
                     } else {
                         resultDiv.className = 'result error';
@@ -1124,12 +1126,12 @@ async def usage_check_page():
     <body>
         <div class="container">
             <h1>使用情况</h1>
-            <p class="subtitle">输入您的Token查看剩余使用次数</p>
+            <p class="subtitle">输入你的Token查看剩余使用次数</p>
             
             <form id="usageForm">
                 <div class="form-group">
-                    <label for="token">您的Token:</label>
-                    <input type="text" id="token" name="token" required placeholder="请输入您的Token">
+                    <label for="token">你的Token:</label>
+                    <input type="text" id="token" name="token" required placeholder="请输入你的Token">
                 </div>
                 <button type="submit">查询使用情况</button>
             </form>
@@ -1138,6 +1140,8 @@ async def usage_check_page():
             
             <div class="link">
                 <a href="/register">还没有Token? 点击注册</a>
+                <span style="margin: 0 12px; color: #97a272;">|</span>
+                <a href="/">回到主页</a>
             </div>
         </div>
         
