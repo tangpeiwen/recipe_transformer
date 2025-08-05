@@ -169,6 +169,7 @@ async def registration_page():
     <head>
         <title>Recipe Transformer - 注册</title>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
             
@@ -306,6 +307,138 @@ async def registration_page():
                 font-size: 14px !important;
                 line-height: 1.4 !important;
             }
+
+            
+            /* 移动端响应式设计 - 优化不同设备兼容性 */
+            
+            /* 大屏手机和小平板 (769px - 1024px) */
+            @media (max-width: 1024px) and (min-width: 769px) {
+                body {
+                    max-width: 520px;
+                    margin: 30px auto;
+                    padding: 20px;
+                }
+                .container {
+                    padding: 40px 36px;
+                }
+            }
+            
+            /* 中等屏幕手机 (481px - 768px) */
+            @media (max-width: 768px) and (min-width: 481px) {
+                body {
+                    margin: 20px auto;
+                    padding: 16px;
+                    max-width: 100%;
+                }
+                .container {
+                    padding: 32px 24px;
+                    border-radius: 16px;
+                    box-shadow: 0 10px 25px rgba(169, 132, 103, 0.15);
+                }
+                h1 {
+                    font-size: 26px;
+                    margin-bottom: 8px;
+                }
+                .subtitle {
+                    font-size: 15px;
+                    margin-bottom: 28px;
+                }
+                input {
+                    padding: 14px 16px;
+                    font-size: 16px; /* 防止iOS缩放 */
+                }
+                button {
+                    padding: 16px 24px;
+                    font-size: 16px;
+                }
+                .token-code {
+                    padding: 12px !important;
+                    font-size: 13px !important;
+                    word-break: break-all !important;
+                    overflow-wrap: break-word !important;
+                }
+            }
+            
+            /* 小屏幕手机 (321px - 480px) */
+            @media (max-width: 480px) and (min-width: 321px) {
+                body {
+                    margin: 10px auto;
+                    padding: 12px;
+                }
+                .container {
+                    padding: 24px 20px;
+                }
+                h1 {
+                    font-size: 24px;
+                }
+                .form-group {
+                    margin: 20px 0;
+                }
+                .token-code {
+                    font-size: 12px !important;
+                    padding: 10px !important;
+                }
+            }
+            
+            /* 超小屏幕手机 (≤320px) - iPhone SE第一代等 */
+            @media (max-width: 320px) {
+                body {
+                    margin: 8px auto;
+                    padding: 8px;
+                }
+                .container {
+                    padding: 20px 16px;
+                    border-radius: 12px;
+                }
+                h1 {
+                    font-size: 22px;
+                    line-height: 1.2;
+                }
+                .subtitle {
+                    font-size: 14px;
+                    margin-bottom: 24px;
+                }
+                input {
+                    padding: 12px 14px;
+                    font-size: 16px;
+                }
+                button {
+                    padding: 14px 20px;
+                    font-size: 15px;
+                }
+                .token-code {
+                    font-size: 11px !important;
+                    padding: 8px !important;
+                    line-height: 1.3 !important;
+                }
+                .form-group {
+                    margin: 16px 0;
+                }
+            }
+            
+
+            
+            /* 横屏模式优化 */
+            @media (max-height: 500px) and (orientation: landscape) {
+                body {
+                    margin: 5px auto;
+                    padding: 8px;
+                }
+                .container {
+                    padding: 16px 20px;
+                }
+                h1 {
+                    font-size: 20px;
+                    margin-bottom: 6px;
+                }
+                .subtitle {
+                    font-size: 13px;
+                    margin-bottom: 16px;
+                }
+                .form-group {
+                    margin: 12px 0;
+                }
+            }
         </style>
     </head>
     <body>
@@ -371,6 +504,8 @@ async def registration_page():
                         `<h3>❌ 网络错误</h3><p>${error.message}</p>`;
                 }
             });
+            
+
         </script>
 
     </body>
@@ -393,7 +528,7 @@ async def register_user(request: UserRegistrationRequest) -> Dict[str, Any]:
         token = usage_tracker.create_token_for_user(
             user_name=request.name,
             wechat_id=request.wechat_id,
-            max_usage=100  # 新用户默认 100 次使用
+            max_usage=50  # 新用户默认 50 次使用
         )
         
         LOGGER.info(f"User registered successfully: {request.name}")
@@ -402,7 +537,7 @@ async def register_user(request: UserRegistrationRequest) -> Dict[str, Any]:
             "status": "success",
             "message": "Registration successful",
             "token": token,
-            "max_usage": 100
+            "max_usage": 50
         }
     except Exception as e:
         LOGGER.error(f"User registration failed: {str(e)}")
@@ -462,6 +597,7 @@ async def usage_check_page():
     <head>
         <title>识谱 - 使用情况查询</title>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
             
@@ -615,6 +751,152 @@ async def usage_check_page():
             .link a:hover {
                 color: #849261;
                 text-decoration: underline;
+            }
+            
+            /* 移动端响应式设计 - 优化不同设备兼容性 */
+            
+            /* 大屏手机和小平板 (769px - 1024px) */
+            @media (max-width: 1024px) and (min-width: 769px) {
+                body {
+                    max-width: 520px;
+                    margin: 30px auto;
+                    padding: 20px;
+                }
+                .container {
+                    padding: 40px 36px;
+                }
+            }
+            
+            /* 中等屏幕手机 (481px - 768px) */
+            @media (max-width: 768px) and (min-width: 481px) {
+                body {
+                    margin: 20px auto;
+                    padding: 16px;
+                    max-width: 100%;
+                }
+                .container {
+                    padding: 32px 24px;
+                    border-radius: 16px;
+                    box-shadow: 0 10px 25px rgba(169, 132, 103, 0.15);
+                }
+                h1 {
+                    font-size: 28px;
+                    margin-bottom: 8px;
+                }
+                .subtitle {
+                    font-size: 15px;
+                    margin-bottom: 28px;
+                }
+                input {
+                    padding: 14px 16px;
+                    font-size: 16px;
+                }
+                button {
+                    padding: 16px 24px;
+                    font-size: 16px;
+                }
+                .usage-info {
+                    padding: 18px;
+                    margin: 18px 0;
+                }
+                .usage-info p {
+                    font-size: 14px;
+                }
+            }
+            
+            /* 小屏幕手机 (321px - 480px) */
+            @media (max-width: 480px) and (min-width: 321px) {
+                body {
+                    margin: 10px auto;
+                    padding: 12px;
+                }
+                .container {
+                    padding: 24px 20px;
+                }
+                h1 {
+                    font-size: 26px;
+                }
+                .form-group {
+                    margin: 20px 0;
+                }
+                .usage-info {
+                    padding: 16px;
+                    margin: 16px 0;
+                }
+                .usage-info p {
+                    font-size: 13px;
+                    margin: 8px 0;
+                }
+            }
+            
+            /* 超小屏幕手机 (≤320px) - iPhone SE第一代等 */
+            @media (max-width: 320px) {
+                body {
+                    margin: 8px auto;
+                    padding: 8px;
+                }
+                .container {
+                    padding: 20px 16px;
+                    border-radius: 12px;
+                }
+                h1 {
+                    font-size: 24px;
+                    line-height: 1.2;
+                }
+                .subtitle {
+                    font-size: 14px;
+                    margin-bottom: 24px;
+                }
+                input {
+                    padding: 12px 14px;
+                    font-size: 16px;
+                }
+                button {
+                    padding: 14px 20px;
+                    font-size: 15px;
+                }
+                .form-group {
+                    margin: 16px 0;
+                }
+                .usage-info {
+                    padding: 14px;
+                    margin: 14px 0;
+                    border-radius: 12px;
+                }
+                .usage-info p {
+                    font-size: 12px;
+                    margin: 6px 0;
+                }
+                .progress-bar {
+                    height: 12px;
+                    margin: 12px 0;
+                }
+            }
+            
+            /* 横屏模式优化 */
+            @media (max-height: 500px) and (orientation: landscape) {
+                body {
+                    margin: 5px auto;
+                    padding: 8px;
+                }
+                .container {
+                    padding: 16px 20px;
+                }
+                h1 {
+                    font-size: 22px;
+                    margin-bottom: 6px;
+                }
+                .subtitle {
+                    font-size: 13px;
+                    margin-bottom: 16px;
+                }
+                .form-group {
+                    margin: 12px 0;
+                }
+                .usage-info {
+                    padding: 12px;
+                    margin: 12px 0;
+                }
             }
         </style>
     </head>
