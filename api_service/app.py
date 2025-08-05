@@ -1170,10 +1170,6 @@ async def usage_check_page():
                                 <p><strong>已使用:</strong> ${result.total_usage} 次</p>
                                 <p><strong>总限额:</strong> ${result.max_usage} 次</p>
                                 <p><strong>剩余:</strong> ${remaining} 次</p>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: ${usedPercent}%"></div>
-                                </div>
-                                <p style="text-align: center; margin: 5px 0; font-size: 12px;">使用率: ${usedPercent}%</p>
                                 ${result.last_used ? `<p><strong>上次使用:</strong> ${new Date(result.last_used).toLocaleString('zh-CN')}</p>` : ''}
                                 <p><strong>创建时间:</strong> ${new Date(result.created_at).toLocaleString('zh-CN')}</p>
                             </div>
