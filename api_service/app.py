@@ -1016,48 +1016,222 @@ async def xhs_registration_page():
     return HTMLResponse(content=html_content)
 
 
-@APP.post("/register/xhs")
-async def register_xhs_user(request: XhsRegistrationRequest) -> Dict[str, Any]:
-    """小红书用户注册并获取 token"""
-    try:
-        # 检查必填字段
-        if not request.name.strip():
-            raise HTTPException(status_code=400, detail="Name is required")
-        if not request.order_id.strip():
-            raise HTTPException(status_code=400, detail="Order ID is required")
-        if not request.package_type.strip():
-            raise HTTPException(status_code=400, detail="Package type is required")
+@APP.get("/usage/xhs", response_class=HTMLResponse)
+async def xhs_usage_check_page():
+    """XHS用户专用的Token使用情况查询页面"""
+    html_content = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Flavr - 使用情况查询</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+            
+            body { 
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+                max-width: 480px; 
+                margin: 40px auto; 
+                padding: 24px; 
+                background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .container {
+                background: rgba(255, 255, 255, 0.95);
+                padding: 48px 42px;
+                border-radius: 24px;
+                box-shadow: 0 20px 40px rgba(233, 30, 99, 0.12);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(252, 228, 236, 0.4);
+                width: 100%;
+            }
+            h1 { 
+                text-align: center; 
+                margin: 0 0 12px 0; 
+                font-size: 32px; 
+                font-weight: 600;
+                color: #c2185b;
+                letter-spacing: -0.5px;
+            }
+            .subtitle {
+                text-align: center;
+                color: #c2185b;
+                font-size: 16px;
+                margin-bottom: 36px;
+                font-weight: 400;
+                line-height: 1.6;
+            }
+            .form-group { 
+                margin: 24px 0; 
+            }
+            label { 
+                display: block; 
+                margin-bottom: 10px; 
+                font-weight: 500;
+                color: #c2185b;
+                font-size: 15px;
+            }
+            input { 
+                width: 100%; 
+                padding: 16px 18px; 
+                border: 2px solid #c2185b;
+                border-radius: 14px;
+                box-sizing: border-box;
+                font-size: 16px;
+                font-family: inherit;
+                transition: all 0.2s ease;
+                background: white;
+            }
+            input:focus {
+                outline: none;
+                border-color: #c2185b;
+                background: white;
+                box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.15);
+            }
+            input::placeholder {
+                color: #f8bbd9;
+                font-weight: 400;
+            }
+            button { 
+                background: #e91e63;
+                color: white; 
+                padding: 18px 28px; 
+                border: none; 
+                border-radius: 14px;
+                cursor: pointer; 
+                width: 100%;
+                font-size: 17px;
+                font-weight: 500;
+                margin-top: 12px;
+                transition: all 0.2s ease;
+                font-family: inherit;
+            }
+            button:hover { 
+                background: #c2185b;
+                transform: translateY(-1px);
+                box-shadow: 0 10px 25px rgba(233, 30, 99, 0.3);
+            }
+            button:active {
+                transform: translateY(0);
+            }
+            .result { 
+                margin-top: 28px; 
+                padding: 18px 22px; 
+                border-radius: 14px; 
+                font-size: 15px;
+                line-height: 1.6;
+            }
+            .success { 
+                background: rgba(76, 175, 80, 0.12); 
+                color: #388e3c; 
+                border: 1px solid rgba(76, 175, 80, 0.25);
+            }
+            .error { 
+                background: rgba(244, 67, 54, 0.12); 
+                color: #d32f2f; 
+                border: 1px solid rgba(244, 67, 54, 0.25);
+            }
+            .usage-info {
+                background: rgba(252, 228, 236, 0.15);
+                border: 1px solid rgba(252, 228, 236, 0.3);
+                color: #c2185b;
+                padding: 22px;
+                border-radius: 18px;
+                margin: 22px 0;
+            }
+            .usage-info p {
+                margin: 10px 0;
+                font-size: 15px;
+            }
+            .usage-info strong {
+                color: #c2185b;
+                font-weight: 600;
+            }
+            .link {
+                text-align: center;
+                margin-top: 28px;
+            }
+            .link a {
+                color: #e91e63;
+                text-decoration: none;
+                font-size: 15px;
+                font-weight: 500;
+                transition: color 0.2s ease;
+            }
+            .link a:hover {
+                color: #c2185b;
+                text-decoration: underline;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>📱 小红书用户查询</h1>
+            <p class="subtitle">输入你的Token查看剩余使用次数</p>
+            
+            <form id="usageForm">
+                <div class="form-group">
+                    <label for="token">你的Token:</label>
+                    <input type="text" id="token" name="token" required placeholder="请输入你的Token">
+                </div>
+                <button type="submit">查询使用情况</button>
+            </form>
+            
+            <div id="result" style="display: none;"></div>
+            
+            <div class="link">
+                <a href="/">回到主页</a>
+            </div>
+        </div>
         
-        # 为用户创建 token
-        token = usage_tracker.create_token_for_xhs_user(
-            user_name=request.name,
-            order_id=request.order_id,
-            package_type=request.package_type
-        )
-        
-        # 获取套餐信息
-        package_config = {
-            "basic_30": {"usage": 30, "name": "基础套餐"},
-            "premium_500": {"usage": 500, "name": "高级套餐"},
-            "trial_5": {"usage": 5, "name": "试用套餐"}
-        }
-        package_info = package_config.get(request.package_type, {"usage": 30, "name": "基础套餐"})
-        
-        LOGGER.info(f"XHS user registered successfully: {request.name} (Order: {request.order_id})")
-        
-        return {
-            "status": "success",
-            "message": "小红书用户注册成功",
-            "token": token,
-            "max_usage": package_info["usage"],
-            "package_name": package_info["name"],
-            "order_id": request.order_id
-        }
-    except Exception as e:
-        LOGGER.error(f"XHS user registration failed: {str(e)}")
-        if "already exists" in str(e):
-            raise HTTPException(status_code=409, detail="订单ID已存在，如需续费请联系客服")
-        raise HTTPException(status_code=500, detail=str(e))
+        <script>
+            document.getElementById('usageForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const token = formData.get('token');
+                
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = '<p>查询中...</p>';
+                resultDiv.style.display = 'block';
+                
+                try {
+                    const response = await fetch(`/token/usage/${token}`);
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        const remaining = result.max_usage - result.total_usage;
+                        
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `
+                            <h3>📊 使用情况</h3>
+                            <div class="usage-info">
+                                <p><strong>已使用:</strong> ${result.total_usage} 次</p>
+                                <p><strong>总限额:</strong> ${result.max_usage} 次</p>
+                                <p><strong>剩余:</strong> ${remaining} 次</p>
+                                ${result.last_used ? `<p><strong>上次使用:</strong> ${new Date(result.last_used).toLocaleString('zh-CN')}</p>` : ''}
+                                <p><strong>创建时间:</strong> ${new Date(result.created_at).toLocaleString('zh-CN')}</p>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.className = 'result error';
+                        resultDiv.innerHTML = 
+                            `<h3>❌ 查询失败</h3><p>${result.detail}</p>`;
+                    }
+                } catch (error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = 
+                        `<h3>❌ 网络错误</h3><p>${error.message}</p>`;
+                }
+            });
+        </script>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content)
 
 
 @APP.get("/usage", response_class=HTMLResponse)
