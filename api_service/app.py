@@ -39,9 +39,230 @@ class XhsRegistrationRequest(BaseModel):
     package_type: str  # 套餐类型: basic_30, premium_500
 
 
-@APP.get("/")
+@APP.get("/", response_class=HTMLResponse)
 async def root():
-    return {"message": "Welcome to Recipe Transformer API"}
+    """欢迎页面"""
+    html_content = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>欢迎来到 Flavr 🥂</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+            
+            /* CSS重置 - 确保跨平台一致性 */
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            
+            html {
+                font-size: 16px !important;
+                -webkit-text-size-adjust: 100% !important;
+                -ms-text-size-adjust: 100% !important;
+            }
+            
+            body { 
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; 
+                max-width: 600px !important; 
+                margin: 40px auto !important; 
+                padding: 24px !important; 
+                background: linear-gradient(135deg, #e9edc9 0%, #e2e4d2 100%) !important;
+                min-height: 100vh !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                font-size: 16px !important;
+                line-height: 1.5 !important;
+            }
+            .container {
+                background: rgba(255, 255, 255, 0.95);
+                padding: 60px 48px;
+                border-radius: 24px;
+                box-shadow: 0 20px 40px rgba(169, 132, 103, 0.12);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(226, 228, 210, 0.4);
+                width: 100%;
+                text-align: center;
+            }
+            h1 { 
+                margin: 0 0 20px 0; 
+                font-size: 42px; 
+                font-weight: 600;
+                color: #6a6554;
+                letter-spacing: -0.8px;
+                line-height: 1.2;
+            }
+            .subtitle {
+                color: #6a6554;
+                font-size: 18px;
+                margin-bottom: 40px;
+                font-weight: 400;
+                line-height: 1.6;
+                opacity: 0.8;
+            }
+                         .features {
+                 display: grid;
+                 grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                 gap: 20px;
+                 margin: 40px 0;
+             }
+            .feature {
+                background: rgba(226, 228, 210, 0.15);
+                padding: 24px 20px;
+                border-radius: 16px;
+                border: 1px solid rgba(226, 228, 210, 0.3);
+            }
+            .feature-icon {
+                font-size: 32px;
+                margin-bottom: 12px;
+            }
+            .feature h3 {
+                color: #6a6554;
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
+            .feature p {
+                color: #6a6554;
+                font-size: 14px;
+                opacity: 0.7;
+                line-height: 1.4;
+            }
+            .nav-links {
+                display: flex;
+                gap: 16px;
+                justify-content: center;
+                flex-wrap: wrap;
+                margin-top: 40px;
+            }
+            .nav-link {
+                background: #9a9174;
+                color: white;
+                text-decoration: none;
+                padding: 14px 24px;
+                border-radius: 12px;
+                font-weight: 500;
+                font-size: 15px;
+                transition: all 0.2s ease;
+                display: inline-block;
+            }
+            .nav-link:hover {
+                background: #87825f;
+                transform: translateY(-1px);
+                box-shadow: 0 8px 20px rgba(154, 145, 116, 0.3);
+            }
+            .nav-link.secondary {
+                background: transparent;
+                color: #9a9174;
+                border: 2px solid #9a9174;
+            }
+            .nav-link.secondary:hover {
+                background: #9a9174;
+                color: white;
+            }
+            .footer {
+                margin-top: 40px;
+                padding-top: 24px;
+                border-top: 1px solid rgba(226, 228, 210, 0.3);
+                color: #6a6554;
+                font-size: 13px;
+                opacity: 0.6;
+            }
+            
+                         /* 移动端响应式 */
+             @media (max-width: 768px) {
+                 body {
+                     margin: 20px auto;
+                     padding: 16px;
+                 }
+                 .container {
+                     padding: 40px 32px;
+                 }
+                 h1 {
+                     font-size: 36px;
+                 }
+                 .subtitle {
+                     font-size: 16px;
+                     margin-bottom: 32px;
+                 }
+                 .features {
+                     grid-template-columns: repeat(2, 1fr);
+                     gap: 16px;
+                     margin: 32px 0;
+                 }
+                 .nav-links {
+                     flex-direction: column;
+                     gap: 12px;
+                 }
+             }
+            
+                         @media (max-width: 480px) {
+                 .container {
+                     padding: 32px 24px;
+                 }
+                 h1 {
+                     font-size: 32px;
+                 }
+                 .subtitle {
+                     font-size: 15px;
+                 }
+                 .features {
+                     grid-template-columns: 1fr;
+                     gap: 14px;
+                 }
+                 .feature {
+                     padding: 20px 16px;
+                 }
+                 .feature h3 {
+                     font-size: 15px;
+                 }
+                 .feature p {
+                     font-size: 13px;
+                 }
+             }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🥂 欢迎来到 Flavr </h1>
+            <p class="subtitle">智能食谱收藏工具，让食物管理变得简单优雅</p>
+            
+                         <div class="features">
+                 <div class="feature">
+                     <div class="feature-icon">🔗</div>
+                     <h3>多平台支持</h3>
+                     <p>支持小红书、下厨房、微信等多平台的菜谱链接</p>
+                 </div>
+                 <div class="feature">
+                     <div class="feature-icon">🔍</div>
+                     <h3>智能解析</h3>
+                     <p>自动提取菜谱信息，智能整理食材和步骤</p>
+                 </div>
+                 <div class="feature">
+                     <div class="feature-icon">📝</div>
+                     <h3>Notion 集成</h3>
+                     <p>一键保存到 Notion 数据库，建立个人食谱库</p>
+                 </div>
+                 <div class="feature">
+                     <div class="feature-icon">⚡</div>
+                     <h3>快捷指令</h3>
+                     <p>iOS 快捷指令一键调用，随时随地保存心仪菜谱</p>
+                 </div>
+             </div>
+            
+            <div class="nav-links">
+                <a href="/register" class="nav-link">开始注册</a>
+                <a href="/usage" class="nav-link secondary">查看使用情况</a>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content)
 
 
 def get_recipe_info(pasted_text: str) -> Dict[str, Any]:
