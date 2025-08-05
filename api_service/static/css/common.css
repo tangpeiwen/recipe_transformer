@@ -1,0 +1,459 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+/* CSS重置 - 确保跨平台一致性 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px !important;
+    -webkit-text-size-adjust: 100% !important;
+    -ms-text-size-adjust: 100% !important;
+}
+
+/* 通用页面样式 */
+body { 
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; 
+    max-width: 480px !important; 
+    margin: 40px auto !important; 
+    padding: 24px !important; 
+    min-height: 100vh !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+}
+
+/* 默认主题 - 绿色系 */
+body.theme-default {
+    background: linear-gradient(135deg, #e9edc9 0%, #e2e4d2 100%) !important;
+}
+
+/* 小红书主题 - 粉色系 */
+body.theme-xhs {
+    background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%) !important;
+}
+
+/* 首页主题 - 更宽容器 */
+body.theme-home {
+    max-width: 600px !important;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 48px 42px;
+    border-radius: 24px;
+    backdrop-filter: blur(10px);
+    width: 100%;
+}
+
+/* 默认主题容器 */
+.theme-default .container {
+    box-shadow: 0 20px 40px rgba(169, 132, 103, 0.12);
+    border: 1px solid rgba(226, 228, 210, 0.4);
+}
+
+/* 小红书主题容器 */
+.theme-xhs .container {
+    box-shadow: 0 20px 40px rgba(233, 30, 99, 0.12);
+    border: 1px solid rgba(252, 228, 236, 0.4);
+}
+
+/* 首页主题容器 */
+.theme-home .container {
+    padding: 60px 48px;
+    text-align: center;
+}
+
+/* 标题样式 */
+h1 { 
+    text-align: center; 
+    margin: 0 0 12px 0; 
+    font-size: 30px; 
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.theme-default h1 {
+    color: #6a6554;
+}
+
+.theme-xhs h1 {
+    color: #c2185b;
+}
+
+.theme-home h1 {
+    font-size: 42px;
+    margin-bottom: 20px;
+    line-height: 1.2;
+}
+
+/* 副标题样式 */
+.subtitle {
+    text-align: center;
+    font-size: 16px;
+    margin-bottom: 36px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.theme-default .subtitle {
+    color: #6a6554;
+}
+
+.theme-xhs .subtitle {
+    color: #c2185b;
+}
+
+.theme-home .subtitle {
+    font-size: 18px;
+    margin-bottom: 40px;
+    opacity: 0.8;
+}
+
+/* 表单样式 */
+.form-group { 
+    margin: 24px 0; 
+}
+
+label { 
+    display: block; 
+    margin-bottom: 10px; 
+    font-weight: 500;
+    font-size: 15px;
+}
+
+.theme-default label {
+    color: #6a6554;
+}
+
+.theme-xhs label {
+    color: #c2185b;
+}
+
+input, select { 
+    width: 100%; 
+    padding: 16px 18px; 
+    border-radius: 14px;
+    box-sizing: border-box;
+    font-size: 16px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.theme-default input, .theme-default select {
+    border: 2px solid #6a6554;
+}
+
+.theme-default input:focus, .theme-default select:focus {
+    outline: none;
+    border-color: #6a6554;
+    box-shadow: 0 0 0 3px rgba(106, 101, 84, 0.15);
+}
+
+.theme-default input::placeholder {
+    color: #c5bb9a;
+    font-weight: 400;
+}
+
+.theme-xhs input, .theme-xhs select {
+    border: 2px solid #c2185b;
+}
+
+.theme-xhs input:focus, .theme-xhs select:focus {
+    outline: none;
+    border-color: #c2185b;
+    box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.15);
+}
+
+.theme-xhs input::placeholder {
+    color: #f8bbd9;
+    font-weight: 400;
+}
+
+/* 按钮样式 */
+button { 
+    padding: 18px 28px; 
+    border: none; 
+    border-radius: 14px;
+    cursor: pointer; 
+    width: 100%;
+    font-size: 17px;
+    font-weight: 500;
+    margin-top: 12px;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    color: white;
+}
+
+.theme-default button {
+    background: #9a9174;
+}
+
+.theme-default button:hover {
+    background: #87825f;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px rgba(154, 145, 116, 0.3);
+}
+
+.theme-xhs button {
+    background: #e91e63;
+}
+
+.theme-xhs button:hover {
+    background: #c2185b;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px rgba(233, 30, 99, 0.3);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* 结果显示样式 */
+.result { 
+    margin-top: 28px; 
+    padding: 18px 22px; 
+    border-radius: 14px; 
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.success { 
+    background: rgba(76, 175, 80, 0.12); 
+    color: #388e3c; 
+    border: 1px solid rgba(76, 175, 80, 0.25);
+}
+
+.error { 
+    background: rgba(244, 67, 54, 0.12); 
+    color: #d32f2f; 
+    border: 1px solid rgba(244, 67, 54, 0.25);
+}
+
+/* Token代码样式 */
+.token-code {
+    background: #f8f9fa !important;
+    padding: 16px !important;
+    display: block !important;
+    margin: 10px 0 !important;
+    word-break: break-all !important;
+    border-radius: 8px !important;
+    border: 1px solid #e9ecef !important;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+}
+
+/* 链接样式 */
+.link {
+    text-align: center;
+    margin-top: 28px;
+}
+
+.link a {
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.theme-default .link a {
+    color: #a98467;
+}
+
+.theme-default .link a:hover {
+    color: #95744e;
+    text-decoration: underline;
+}
+
+.theme-xhs .link a {
+    color: #e91e63;
+}
+
+.theme-xhs .link a:hover {
+    color: #c2185b;
+    text-decoration: underline;
+}
+
+/* 使用情况信息 */
+.usage-info {
+    padding: 22px;
+    border-radius: 18px;
+    margin: 22px 0;
+}
+
+.theme-default .usage-info {
+    background: rgba(226, 228, 210, 0.15);
+    border: 1px solid rgba(226, 228, 210, 0.3);
+    color: #6a6554;
+}
+
+.theme-xhs .usage-info {
+    background: rgba(252, 228, 236, 0.15);
+    border: 1px solid rgba(252, 228, 236, 0.3);
+    color: #c2185b;
+}
+
+.usage-info p {
+    margin: 10px 0;
+    font-size: 15px;
+}
+
+.usage-info strong {
+    font-weight: 600;
+}
+
+.theme-default .usage-info strong {
+    color: #6a6554;
+}
+
+.theme-xhs .usage-info strong {
+    color: #c2185b;
+}
+
+/* 首页特有样式 */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin: 40px 0;
+}
+
+.feature {
+    background: rgba(226, 228, 210, 0.15);
+    padding: 24px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(226, 228, 210, 0.3);
+}
+
+.feature-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.feature h3 {
+    color: #6a6554;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.feature p {
+    color: #6a6554;
+    font-size: 14px;
+    opacity: 0.7;
+    line-height: 1.4;
+}
+
+.nav-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 40px;
+}
+
+.nav-link {
+    background: #9a9174;
+    color: white;
+    text-decoration: none;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 15px;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.nav-link:hover {
+    background: #87825f;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(154, 145, 116, 0.3);
+}
+
+.nav-link.secondary {
+    background: transparent;
+    color: #9a9174;
+    border: 2px solid #9a9174;
+}
+
+.nav-link.secondary:hover {
+    background: #9a9174;
+    color: white;
+}
+
+/* 移动端响应式 */
+@media (max-width: 768px) {
+    body {
+        margin: 20px auto;
+        padding: 16px;
+        max-width: 100%;
+    }
+    .container {
+        padding: 32px 24px;
+        border-radius: 16px;
+    }
+    h1 {
+        font-size: 26px;
+        margin-bottom: 8px;
+    }
+    .theme-home h1 {
+        font-size: 36px;
+    }
+    .subtitle {
+        font-size: 15px;
+        margin-bottom: 28px;
+    }
+    .theme-home .subtitle {
+        font-size: 16px;
+        margin-bottom: 32px;
+    }
+    input, select {
+        padding: 14px 16px;
+    }
+    button {
+        padding: 16px 24px;
+    }
+    .features {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin: 32px 0;
+    }
+    .nav-links {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 24px 20px;
+    }
+    h1 {
+        font-size: 24px;
+    }
+    .theme-home h1 {
+        font-size: 32px;
+    }
+    .form-group {
+        margin: 20px 0;
+    }
+    .features {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .feature {
+        padding: 20px 16px;
+    }
+    .feature h3 {
+        font-size: 15px;
+    }
+    .feature p {
+        font-size: 13px;
+    }
+} 
