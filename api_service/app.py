@@ -195,14 +195,14 @@ async def registration_page():
             h1 { 
                 text-align: center; 
                 margin: 0 0 12px 0; 
-                font-size: 32px; 
+                font-size: 30px; 
                 font-weight: 600;
-                color: #6c7527;
+                color: #6a6554;
                 letter-spacing: -0.5px;
             }
             .subtitle {
                 text-align: center;
-                color: #7a8149;
+                color: #6a6554;
                 font-size: 16px;
                 margin-bottom: 36px;
                 font-weight: 400;
@@ -215,32 +215,32 @@ async def registration_page():
                 display: block; 
                 margin-bottom: 10px; 
                 font-weight: 500;
-                color: #6c7527;
+                color: #6a6554;
                 font-size: 15px;
             }
             input { 
                 width: 100%; 
                 padding: 16px 18px; 
-                border: 2px solid #e2e4d2;
+                border: 2px solid #6a6554;
                 border-radius: 14px;
                 box-sizing: border-box;
                 font-size: 16px;
                 font-family: inherit;
                 transition: all 0.2s ease;
-                background: #f8f9f2;
+                background: white;
             }
             input:focus {
                 outline: none;
-                border-color: #a98467;
+                border-color: #6a6554;
                 background: white;
-                box-shadow: 0 0 0 3px rgba(169, 132, 103, 0.15);
+                box-shadow: 0 0 0 3px rgba(106, 101, 84, 0.15);
             }
             input::placeholder {
-                color: #9aa46b;
+                color: #c5bb9a;
                 font-weight: 400;
             }
             button { 
-                background: #a98467;
+                background: #9a9174;
                 color: white; 
                 padding: 18px 28px; 
                 border: none; 
@@ -254,9 +254,9 @@ async def registration_page():
                 font-family: inherit;
             }
             button:hover { 
-                background: #95744e;
+                background: #87825f;
                 transform: translateY(-1px);
-                box-shadow: 0 10px 25px rgba(169, 132, 103, 0.3);
+                box-shadow: 0 10px 25px rgba(154, 145, 116, 0.3);
             }
             button:active {
                 transform: translateY(0);
@@ -293,12 +293,25 @@ async def registration_page():
                 color: #95744e;
                 text-decoration: underline;
             }
+
+            .token-code {
+                background: #f8f9fa !important;
+                padding: 16px !important;
+                display: block !important;
+                margin: 10px 0 !important;
+                word-break: break-all !important;
+                border-radius: 8px !important;
+                border: 1px solid #e9ecef !important;
+                font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+                font-size: 14px !important;
+                line-height: 1.4 !important;
+            }
         </style>
     </head>
     <body>
         <div class="container">
-            <h1>识谱</h1>
-            <p class="subtitle">注册后您将获得一个Token，用于快捷指令的调用<br>请妥善保管。</p>
+            <h1>🍽 开启你的智能菜谱收藏工具</h1>
+            <p class="subtitle">注册后获取专属 Token，用于自动保存菜谱的快捷指令</p>
             
             <form id="registerForm">
                 <div class="form-group">
@@ -343,9 +356,9 @@ async def registration_page():
                         resultDiv.innerHTML = 
                             `<h3>🎉 注册成功！</h3>
                              <p><strong>您的 Token:</strong></p>
-                             <code style="background: #f8f9fa; padding: 10px; display: block; margin: 10px 0; word-break: break-all;">${result.token}</code>
+                             <code class="token-code">${result.token}</code>
                              <p><strong>使用次数限制:</strong> ${result.max_usage}</p>
-                             <p><strong>⚠️ 重要提醒:</strong> 请立即复制并保存好您的 Token，页面刷新后将无法再次查看。</p>`;
+                             <p><strong>⚠️ 重要提醒:</strong> 请立即复制并保存好您的 Token，这是你唯一的访问凭证，页面刷新后将无法再次查看。</p>`;
                         document.getElementById('registerForm').style.display = 'none';
                     } else {
                         resultDiv.className = 'result error';
@@ -359,6 +372,7 @@ async def registration_page():
                 }
             });
         </script>
+
     </body>
     </html>
     """
@@ -466,9 +480,9 @@ async def usage_check_page():
                 background: rgba(255, 255, 255, 0.95);
                 padding: 48px 42px;
                 border-radius: 24px;
-                box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+                box-shadow: 0 20px 40px rgba(169, 132, 103, 0.12);
                 backdrop-filter: blur(10px);
-                border: 1px solid rgba(255, 255, 255, 0.2);
+                border: 1px solid rgba(226, 228, 210, 0.4);
                 width: 100%;
             }
             h1 { 
@@ -476,12 +490,12 @@ async def usage_check_page():
                 margin: 0 0 12px 0; 
                 font-size: 32px; 
                 font-weight: 600;
-                color: #2d3748;
+                color: #6a6554;
                 letter-spacing: -0.5px;
             }
             .subtitle {
                 text-align: center;
-                color: #718096;
+                color: #6a6554;
                 font-size: 16px;
                 margin-bottom: 36px;
                 font-weight: 400;
@@ -494,32 +508,32 @@ async def usage_check_page():
                 display: block; 
                 margin-bottom: 10px; 
                 font-weight: 500;
-                color: #4a5568;
+                color: #6a6554;
                 font-size: 15px;
             }
             input { 
                 width: 100%; 
                 padding: 16px 18px; 
-                border: 2px solid #e2e8f0;
+                border: 2px solid #6a6554;
                 border-radius: 14px;
                 box-sizing: border-box;
                 font-size: 16px;
                 font-family: inherit;
                 transition: all 0.2s ease;
-                background: #fafafa;
+                background: white;
             }
             input:focus {
                 outline: none;
-                border-color: #48bb78;
+                border-color: #6a6554;
                 background: white;
-                box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.1);
+                box-shadow: 0 0 0 3px rgba(106, 101, 84, 0.15);
             }
             input::placeholder {
-                color: #a0aec0;
+                color: #c5bb9a;
                 font-weight: 400;
             }
             button { 
-                background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+                background: #97a272;
                 color: white; 
                 padding: 18px 28px; 
                 border: none; 
@@ -533,8 +547,9 @@ async def usage_check_page():
                 font-family: inherit;
             }
             button:hover { 
+                background: #849261;
                 transform: translateY(-1px);
-                box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+                box-shadow: 0 10px 25px rgba(151, 162, 114, 0.3);
             }
             button:active {
                 transform: translateY(0);
@@ -547,19 +562,19 @@ async def usage_check_page():
                 line-height: 1.6;
             }
             .success { 
-                background: rgba(72, 187, 120, 0.1); 
-                color: #2f855a; 
-                border: 1px solid rgba(72, 187, 120, 0.2);
+                background: rgba(108, 117, 39, 0.12); 
+                color: #5a6227; 
+                border: 1px solid rgba(108, 117, 39, 0.25);
             }
             .error { 
-                background: rgba(245, 101, 101, 0.1); 
-                color: #c53030; 
-                border: 1px solid rgba(245, 101, 101, 0.2);
+                background: rgba(169, 132, 103, 0.12); 
+                color: #8b5a3c; 
+                border: 1px solid rgba(169, 132, 103, 0.25);
             }
             .usage-info {
-                background: rgba(99, 179, 237, 0.08);
-                border: 1px solid rgba(99, 179, 237, 0.15);
-                color: #2c5282;
+                background: rgba(226, 228, 210, 0.15);
+                border: 1px solid rgba(226, 228, 210, 0.3);
+                color: #6a6554;
                 padding: 22px;
                 border-radius: 18px;
                 margin: 22px 0;
@@ -569,20 +584,20 @@ async def usage_check_page():
                 font-size: 15px;
             }
             .usage-info strong {
-                color: #2d3748;
+                color: #6a6554;
                 font-weight: 600;
             }
             .progress-bar {
                 width: 100%;
                 height: 14px;
-                background: rgba(226, 232, 240, 0.8);
+                background: rgba(226, 228, 210, 0.4);
                 border-radius: 20px;
                 overflow: hidden;
                 margin: 16px 0;
             }
             .progress-fill {
                 height: 100%;
-                background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+                background: #97a272;
                 transition: width 0.5s ease;
                 border-radius: 20px;
             }
@@ -591,14 +606,14 @@ async def usage_check_page():
                 margin-top: 28px;
             }
             .link a {
-                color: #48bb78;
+                color: #97a272;
                 text-decoration: none;
                 font-size: 15px;
                 font-weight: 500;
                 transition: color 0.2s ease;
             }
             .link a:hover {
-                color: #38a169;
+                color: #849261;
                 text-decoration: underline;
             }
         </style>
