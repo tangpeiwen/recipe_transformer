@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException, Header, BackgroundTasks
 from pydantic import BaseModel
 from typing import Dict, Any, Optional
 import logging
+from fastapi.responses import HTMLResponse
 
 # 导入 config 模块以确保环境变量被加载
 from . import config
@@ -25,6 +26,17 @@ class RecipeRequest(BaseModel):
 class TokenResponse(BaseModel):
     token: str
     max_usage: int
+
+
+class UserRegistrationRequest(BaseModel):
+    name: str
+    wechat_id: str  # 微信号
+
+
+class XhsRegistrationRequest(BaseModel):
+    name: str
+    order_id: str  # 小红书订单ID
+    package_type: str  # 套餐类型: basic_30, premium_500
 
 
 @APP.get("/")
@@ -122,6 +134,7 @@ async def process_recipe(
             if recipe_info.get("source"):
                 response["source"] = recipe_info["source"]
         
+        LOGGER.info(f"Response: {response}")
         return response
 
     except Exception as e:
@@ -147,7 +160,521 @@ async def get_token_usage(token: str):
     return usage
 
 
+@APP.get("/register", response_class=HTMLResponse)
+async def registration_page():
+    """用户注册页面"""
+    html_content = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Recipe Transformer - 注册</title>
+        <meta charset="utf-8">
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+            
+            body { 
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+                max-width: 480px; 
+                margin: 40px auto; 
+                padding: 24px; 
+                background: linear-gradient(135deg, #e9edc9 0%, #e2e4d2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .container {
+                background: rgba(255, 255, 255, 0.95);
+                padding: 48px 42px;
+                border-radius: 24px;
+                box-shadow: 0 20px 40px rgba(169, 132, 103, 0.12);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(226, 228, 210, 0.4);
+                width: 100%;
+            }
+            h1 { 
+                text-align: center; 
+                margin: 0 0 12px 0; 
+                font-size: 32px; 
+                font-weight: 600;
+                color: #6c7527;
+                letter-spacing: -0.5px;
+            }
+            .subtitle {
+                text-align: center;
+                color: #7a8149;
+                font-size: 16px;
+                margin-bottom: 36px;
+                font-weight: 400;
+                line-height: 1.6;
+            }
+            .form-group { 
+                margin: 24px 0; 
+            }
+            label { 
+                display: block; 
+                margin-bottom: 10px; 
+                font-weight: 500;
+                color: #6c7527;
+                font-size: 15px;
+            }
+            input { 
+                width: 100%; 
+                padding: 16px 18px; 
+                border: 2px solid #e2e4d2;
+                border-radius: 14px;
+                box-sizing: border-box;
+                font-size: 16px;
+                font-family: inherit;
+                transition: all 0.2s ease;
+                background: #f8f9f2;
+            }
+            input:focus {
+                outline: none;
+                border-color: #a98467;
+                background: white;
+                box-shadow: 0 0 0 3px rgba(169, 132, 103, 0.15);
+            }
+            input::placeholder {
+                color: #9aa46b;
+                font-weight: 400;
+            }
+            button { 
+                background: #a98467;
+                color: white; 
+                padding: 18px 28px; 
+                border: none; 
+                border-radius: 14px;
+                cursor: pointer; 
+                width: 100%;
+                font-size: 17px;
+                font-weight: 500;
+                margin-top: 12px;
+                transition: all 0.2s ease;
+                font-family: inherit;
+            }
+            button:hover { 
+                background: #95744e;
+                transform: translateY(-1px);
+                box-shadow: 0 10px 25px rgba(169, 132, 103, 0.3);
+            }
+            button:active {
+                transform: translateY(0);
+            }
+            .result { 
+                margin-top: 28px; 
+                padding: 18px 22px; 
+                border-radius: 14px; 
+                font-size: 15px;
+                line-height: 1.6;
+            }
+            .success { 
+                background: rgba(108, 117, 39, 0.12); 
+                color: #5a6227; 
+                border: 1px solid rgba(108, 117, 39, 0.25);
+            }
+            .error { 
+                background: rgba(169, 132, 103, 0.12); 
+                color: #8b5a3c; 
+                border: 1px solid rgba(169, 132, 103, 0.25);
+            }
+            .link {
+                text-align: center;
+                margin-top: 28px;
+            }
+            .link a {
+                color: #a98467;
+                text-decoration: none;
+                font-size: 15px;
+                font-weight: 500;
+                transition: color 0.2s ease;
+            }
+            .link a:hover {
+                color: #95744e;
+                text-decoration: underline;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>识谱</h1>
+            <p class="subtitle">注册后您将获得一个Token，用于快捷指令的调用<br>请妥善保管。</p>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="name">你的名字:</label>
+                    <input type="text" id="name" name="name" required placeholder="请输入你的昵称">
+                </div>
+                <div class="form-group">
+                    <label for="wechat_id">你的微信号:</label>
+                    <input type="text" id="wechat_id" name="wechat_id" required placeholder="请输入你的微信号，仅用于核实社群成员身份">
+                </div>
+
+                <button type="submit">注册并获取 Token</button>
+            </form>
+            
+            <div id="result" style="display: none;"></div>
+            
+            <div class="link">
+                <a href="/usage">已有Token? 查看使用情况</a>
+            </div>
+        </div>
+        
+        <script>
+            document.getElementById('registerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData);
+                
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = '<p>处理中...</p>';
+                resultDiv.style.display = 'block';
+                
+                try {
+                    const response = await fetch('/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = 
+                            `<h3>🎉 注册成功！</h3>
+                             <p><strong>您的 Token:</strong></p>
+                             <code style="background: #f8f9fa; padding: 10px; display: block; margin: 10px 0; word-break: break-all;">${result.token}</code>
+                             <p><strong>使用次数限制:</strong> ${result.max_usage}</p>
+                             <p><strong>⚠️ 重要提醒:</strong> 请立即复制并保存好您的 Token，页面刷新后将无法再次查看。</p>`;
+                        document.getElementById('registerForm').style.display = 'none';
+                    } else {
+                        resultDiv.className = 'result error';
+                        resultDiv.innerHTML = 
+                            `<h3>❌ 注册失败</h3><p>${result.detail}</p>`;
+                    }
+                } catch (error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = 
+                        `<h3>❌ 网络错误</h3><p>${error.message}</p>`;
+                }
+            });
+        </script>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content)
+
+
+@APP.post("/register")
+async def register_user(request: UserRegistrationRequest) -> Dict[str, Any]:
+    """用户注册并获取 token"""
+    try:
+        # 检查必填字段
+        if not request.name.strip():
+            raise HTTPException(status_code=400, detail="Name is required")
+        if not request.wechat_id.strip():
+            raise HTTPException(status_code=400, detail="WeChat ID is required")
+        
+        # 为用户创建 token
+        token = usage_tracker.create_token_for_user(
+            user_name=request.name,
+            wechat_id=request.wechat_id,
+            max_usage=100  # 新用户默认 100 次使用
+        )
+        
+        LOGGER.info(f"User registered successfully: {request.name}")
+        
+        return {
+            "status": "success",
+            "message": "Registration successful",
+            "token": token,
+            "max_usage": 100
+        }
+    except Exception as e:
+        LOGGER.error(f"User registration failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@APP.post("/register/xhs")
+async def register_xhs_user(request: XhsRegistrationRequest) -> Dict[str, Any]:
+    """小红书用户注册并获取 token"""
+    try:
+        # 检查必填字段
+        if not request.name.strip():
+            raise HTTPException(status_code=400, detail="Name is required")
+        if not request.order_id.strip():
+            raise HTTPException(status_code=400, detail="Order ID is required")
+        if not request.package_type.strip():
+            raise HTTPException(status_code=400, detail="Package type is required")
+        
+        # 为用户创建 token
+        token = usage_tracker.create_token_for_xhs_user(
+            user_name=request.name,
+            order_id=request.order_id,
+            package_type=request.package_type
+        )
+        
+        # 获取套餐信息
+        package_config = {
+            "basic_30": {"usage": 30, "name": "基础套餐"},
+            "premium_500": {"usage": 500, "name": "高级套餐"},
+            "trial_5": {"usage": 5, "name": "试用套餐"}
+        }
+        package_info = package_config.get(request.package_type, {"usage": 30, "name": "基础套餐"})
+        
+        LOGGER.info(f"XHS user registered successfully: {request.name} (Order: {request.order_id})")
+        
+        return {
+            "status": "success",
+            "message": "小红书用户注册成功",
+            "token": token,
+            "max_usage": package_info["usage"],
+            "package_name": package_info["name"],
+            "order_id": request.order_id
+        }
+    except Exception as e:
+        LOGGER.error(f"XHS user registration failed: {str(e)}")
+        if "already exists" in str(e):
+            raise HTTPException(status_code=409, detail="订单ID已存在，如需续费请联系客服")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@APP.get("/usage", response_class=HTMLResponse)
+async def usage_check_page():
+    """Token使用情况查询页面"""
+    html_content = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>识谱 - 使用情况查询</title>
+        <meta charset="utf-8">
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+            
+            body { 
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+                max-width: 480px; 
+                margin: 40px auto; 
+                padding: 24px; 
+                background: linear-gradient(135deg, #e9edc9 0%, #e2e4d2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .container {
+                background: rgba(255, 255, 255, 0.95);
+                padding: 48px 42px;
+                border-radius: 24px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                width: 100%;
+            }
+            h1 { 
+                text-align: center; 
+                margin: 0 0 12px 0; 
+                font-size: 32px; 
+                font-weight: 600;
+                color: #2d3748;
+                letter-spacing: -0.5px;
+            }
+            .subtitle {
+                text-align: center;
+                color: #718096;
+                font-size: 16px;
+                margin-bottom: 36px;
+                font-weight: 400;
+                line-height: 1.6;
+            }
+            .form-group { 
+                margin: 24px 0; 
+            }
+            label { 
+                display: block; 
+                margin-bottom: 10px; 
+                font-weight: 500;
+                color: #4a5568;
+                font-size: 15px;
+            }
+            input { 
+                width: 100%; 
+                padding: 16px 18px; 
+                border: 2px solid #e2e8f0;
+                border-radius: 14px;
+                box-sizing: border-box;
+                font-size: 16px;
+                font-family: inherit;
+                transition: all 0.2s ease;
+                background: #fafafa;
+            }
+            input:focus {
+                outline: none;
+                border-color: #48bb78;
+                background: white;
+                box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.1);
+            }
+            input::placeholder {
+                color: #a0aec0;
+                font-weight: 400;
+            }
+            button { 
+                background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+                color: white; 
+                padding: 18px 28px; 
+                border: none; 
+                border-radius: 14px;
+                cursor: pointer; 
+                width: 100%;
+                font-size: 17px;
+                font-weight: 500;
+                margin-top: 12px;
+                transition: all 0.2s ease;
+                font-family: inherit;
+            }
+            button:hover { 
+                transform: translateY(-1px);
+                box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+            }
+            button:active {
+                transform: translateY(0);
+            }
+            .result { 
+                margin-top: 28px; 
+                padding: 18px 22px; 
+                border-radius: 14px; 
+                font-size: 15px;
+                line-height: 1.6;
+            }
+            .success { 
+                background: rgba(72, 187, 120, 0.1); 
+                color: #2f855a; 
+                border: 1px solid rgba(72, 187, 120, 0.2);
+            }
+            .error { 
+                background: rgba(245, 101, 101, 0.1); 
+                color: #c53030; 
+                border: 1px solid rgba(245, 101, 101, 0.2);
+            }
+            .usage-info {
+                background: rgba(99, 179, 237, 0.08);
+                border: 1px solid rgba(99, 179, 237, 0.15);
+                color: #2c5282;
+                padding: 22px;
+                border-radius: 18px;
+                margin: 22px 0;
+            }
+            .usage-info p {
+                margin: 10px 0;
+                font-size: 15px;
+            }
+            .usage-info strong {
+                color: #2d3748;
+                font-weight: 600;
+            }
+            .progress-bar {
+                width: 100%;
+                height: 14px;
+                background: rgba(226, 232, 240, 0.8);
+                border-radius: 20px;
+                overflow: hidden;
+                margin: 16px 0;
+            }
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+                transition: width 0.5s ease;
+                border-radius: 20px;
+            }
+            .link {
+                text-align: center;
+                margin-top: 28px;
+            }
+            .link a {
+                color: #48bb78;
+                text-decoration: none;
+                font-size: 15px;
+                font-weight: 500;
+                transition: color 0.2s ease;
+            }
+            .link a:hover {
+                color: #38a169;
+                text-decoration: underline;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>使用情况</h1>
+            <p class="subtitle">输入您的Token查看剩余使用次数</p>
+            
+            <form id="usageForm">
+                <div class="form-group">
+                    <label for="token">您的Token:</label>
+                    <input type="text" id="token" name="token" required placeholder="请输入您的Token">
+                </div>
+                <button type="submit">查询使用情况</button>
+            </form>
+            
+            <div id="result" style="display: none;"></div>
+            
+            <div class="link">
+                <a href="/register">还没有Token? 点击注册</a>
+            </div>
+        </div>
+        
+        <script>
+            document.getElementById('usageForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const token = formData.get('token');
+                
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = '<p>查询中...</p>';
+                resultDiv.style.display = 'block';
+                
+                try {
+                    const response = await fetch(`/token/usage/${token}`);
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        const usedPercent = (result.total_usage / result.max_usage * 100).toFixed(1);
+                        const remaining = result.max_usage - result.total_usage;
+                        
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `
+                            <h3>📊 使用情况</h3>
+                            <div class="usage-info">
+                                <p><strong>已使用:</strong> ${result.total_usage} 次</p>
+                                <p><strong>总限额:</strong> ${result.max_usage} 次</p>
+                                <p><strong>剩余:</strong> ${remaining} 次</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${usedPercent}%"></div>
+                                </div>
+                                <p style="text-align: center; margin: 5px 0; font-size: 12px;">使用率: ${usedPercent}%</p>
+                                ${result.last_used ? `<p><strong>上次使用:</strong> ${new Date(result.last_used).toLocaleString('zh-CN')}</p>` : ''}
+                                <p><strong>创建时间:</strong> ${new Date(result.created_at).toLocaleString('zh-CN')}</p>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.className = 'result error';
+                        resultDiv.innerHTML = 
+                            `<h3>❌ 查询失败</h3><p>${result.detail}</p>`;
+                    }
+                } catch (error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = 
+                        `<h3>❌ 网络错误</h3><p>${error.message}</p>`;
+                }
+            });
+        </script>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content)
+
+
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("api_service.app:APP", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("api_service.app:APP", host="0.0.0.0", port=8000, reload=True) 
