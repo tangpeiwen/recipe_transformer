@@ -46,7 +46,7 @@ async def root():
     <!DOCTYPE html>
     <html>
     <head>
-        <title>欢迎来到 Flavr 🥂</title>
+        <title>欢迎来到 Flavr</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <style>
@@ -388,7 +388,7 @@ async def registration_page():
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Recipe Transformer - 注册</title>
+        <title>Flavr - 注册</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <style>
@@ -818,7 +818,7 @@ async def usage_check_page():
     <!DOCTYPE html>
     <html>
     <head>
-        <title>识谱 - 使用情况查询</title>
+        <title>Flavr - 使用情况查询</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <style>
