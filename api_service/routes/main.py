@@ -27,6 +27,7 @@ class TokenResponse(BaseModel):
 class UserRegistrationRequest(BaseModel):
     name: str
     wechat_id: str  # 微信号
+    secret: str  # 开门咒语
 
 
 def get_recipe_info(pasted_text: str) -> Dict[str, Any]:
@@ -140,24 +141,33 @@ async def register_user(request: UserRegistrationRequest) -> Dict[str, Any]:
     try:
         # 检查必填字段
         if not request.name.strip():
-            raise HTTPException(status_code=400, detail="Name is required")
+            raise HTTPException(status_code=400, detail="请输入你的名字")
         if not request.wechat_id.strip():
-            raise HTTPException(status_code=400, detail="WeChat ID is required")
+            raise HTTPException(status_code=400, detail="请输入你的微信号")
+        if not request.secret.strip():
+            raise HTTPException(status_code=400, detail="请输入通行口令")
+        
+        # 验证咒语（这里需要导入验证函数，暂时使用简单验证）
+        if request.secret not in ["我有好东西", "不是办法"]:
+            raise HTTPException(status_code=400, detail="叮！这个开门咒语似乎不对～再施法一次吧 🪄")
+        
+        max_usage = 88 if request.secret == "我有好东西" else 30
         
         # 为用户创建 token
         token = usage_tracker.create_token_for_user(
             user_name=request.name,
             wechat_id=request.wechat_id,
-            max_usage=50  # 新用户默认 50 次使用
+            secret_code=request.secret,
+            max_usage=max_usage
         )
         
-        LOGGER.info(f"User registered successfully: {request.name}")
+        LOGGER.info(f"User registered successfully: {request.name}, secret_code: {request.secret}, max_usage: {max_usage}")
         
         return {
             "status": "success",
-            "message": "Registration successful",
+            "message": f"门已开启，欢迎入场 🎉",
             "token": token,
-            "max_usage": 50
+            "max_usage": max_usage
         }
     except Exception as e:
         LOGGER.error(f"User registration failed: {str(e)}")

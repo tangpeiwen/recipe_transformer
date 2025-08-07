@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flavr - 使用情况查询</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+            max-width: 480px; 
+            margin: 40px auto; 
+            padding: 24px; 
+            background: linear-gradient(135deg, #e9edc9 0%, #e2e4d2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 48px 42px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(169, 132, 103, 0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 228, 210, 0.4);
+            width: 100%;
+        }
+        h1 { 
+            text-align: center; 
+            margin: 0 0 12px 0; 
+            font-size: 32px; 
+            font-weight: 600;
+            color: #6a6554;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6a6554;
+            font-size: 16px;
+            margin-bottom: 36px;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+        .form-group { 
+            margin: 24px 0; 
+        }
+        label { 
+            display: block; 
+            margin-bottom: 10px; 
+            font-weight: 500;
+            color: #6a6554;
+            font-size: 15px;
+        }
+        input { 
+            width: 100%; 
+            padding: 16px 18px; 
+            border: 2px solid #6a6554;
+            border-radius: 14px;
+            box-sizing: border-box;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        input:focus {
+            outline: none;
+            border-color: #6a6554;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(106, 101, 84, 0.15);
+        }
+        input::placeholder {
+            color: #c5bb9a;
+            font-weight: 400;
+        }
+        button { 
+            background: #97a272;
+            color: white; 
+            padding: 18px 28px; 
+            border: none; 
+            border-radius: 14px;
+            cursor: pointer; 
+            width: 100%;
+            font-size: 17px;
+            font-weight: 500;
+            margin-top: 12px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        button:hover { 
+            background: #849261;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(151, 162, 114, 0.3);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result { 
+            margin-top: 28px; 
+            padding: 18px 22px; 
+            border-radius: 14px; 
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .success { 
+            background: rgba(108, 117, 39, 0.12); 
+            color: #5a6227; 
+            border: 1px solid rgba(108, 117, 39, 0.25);
+        }
+        .error { 
+            background: rgba(169, 132, 103, 0.12); 
+            color: #8b5a3c; 
+            border: 1px solid rgba(169, 132, 103, 0.25);
+        }
+        .usage-info {
+            background: rgba(226, 228, 210, 0.15);
+            border: 1px solid rgba(226, 228, 210, 0.3);
+            color: #6a6554;
+            padding: 22px;
+            border-radius: 18px;
+            margin: 22px 0;
+        }
+        .usage-info p {
+            margin: 10px 0;
+            font-size: 15px;
+        }
+        .usage-info strong {
+            color: #6a6554;
+            font-weight: 600;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 14px;
+            background: rgba(226, 228, 210, 0.4);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #97a272;
+            transition: width 0.5s ease;
+            border-radius: 20px;
+        }
+        .link {
+            text-align: center;
+            margin-top: 28px;
+        }
+        .link a {
+            color: #97a272;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        .link a:hover {
+            color: #849261;
+            text-decoration: underline;
+        }
+        
+        /* 移动端响应式设计 - 优化不同设备兼容性 */
+        
+        /* 大屏手机和小平板 (769px - 1024px) */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            body {
+                max-width: 520px;
+                margin: 30px auto;
+                padding: 20px;
+            }
+            .container {
+                padding: 40px 36px;
+            }
+        }
+        
+        /* 中等屏幕手机 (481px - 768px) */
+        @media (max-width: 768px) and (min-width: 481px) {
+            body {
+                margin: 20px auto;
+                padding: 16px;
+                max-width: 100%;
+            }
+            .container {
+                padding: 32px 24px;
+                border-radius: 16px;
+                box-shadow: 0 10px 25px rgba(169, 132, 103, 0.15);
+            }
+            h1 {
+                font-size: 28px;
+                margin-bottom: 8px;
+            }
+            .subtitle {
+                font-size: 15px;
+                margin-bottom: 28px;
+            }
+            input {
+                padding: 14px 16px;
+                font-size: 16px;
+            }
+            button {
+                padding: 16px 24px;
+                font-size: 16px;
+            }
+            .usage-info {
+                padding: 18px;
+                margin: 18px 0;
+            }
+            .usage-info p {
+                font-size: 14px;
+            }
+        }
+        
+        /* 小屏幕手机 (321px - 480px) */
+        @media (max-width: 480px) and (min-width: 321px) {
+            body {
+                margin: 10px auto;
+                padding: 12px;
+            }
+            .container {
+                padding: 24px 20px;
+            }
+            h1 {
+                font-size: 26px;
+            }
+            .form-group {
+                margin: 20px 0;
+            }
+            .usage-info {
+                padding: 16px;
+                margin: 16px 0;
+            }
+            .usage-info p {
+                font-size: 13px;
+                margin: 8px 0;
+            }
+        }
+        
+        /* 超小屏幕手机 (≤320px) - iPhone SE第一代等 */
+        @media (max-width: 320px) {
+            body {
+                margin: 8px auto;
+                padding: 8px;
+            }
+            .container {
+                padding: 20px 16px;
+                border-radius: 12px;
+            }
+            h1 {
+                font-size: 24px;
+                line-height: 1.2;
+            }
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 24px;
+            }
+            input {
+                padding: 12px 14px;
+                font-size: 16px;
+            }
+            button {
+                padding: 14px 20px;
+                font-size: 15px;
+            }
+            .form-group {
+                margin: 16px 0;
+            }
+            .usage-info {
+                padding: 14px;
+                margin: 14px 0;
+                border-radius: 12px;
+            }
+            .usage-info p {
+                font-size: 12px;
+                margin: 6px 0;
+            }
+            .progress-bar {
+                height: 12px;
+                margin: 12px 0;
+            }
+        }
+        
+        /* 横屏模式优化 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                margin: 5px auto;
+                padding: 8px;
+            }
+            .container {
+                padding: 16px 20px;
+            }
+            h1 {
+                font-size: 22px;
+                margin-bottom: 6px;
+            }
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 16px;
+            }
+            .form-group {
+                margin: 12px 0;
+            }
+            .usage-info {
+                padding: 12px;
+                margin: 12px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>使用情况</h1>
+        <p class="subtitle">输入你的Token查看剩余使用次数</p>
+        
+        <form id="usageForm">
+            <div class="form-group">
+                <label for="token">你的Token:</label>
+                <input type="text" id="token" name="token" required placeholder="请输入你的Token">
+            </div>
+            <button type="submit">查询使用情况</button>
+        </form>
+        
+        <div id="result" style="display: none;"></div>
+        
+        <div class="link">
+            <a href="/register">还没有Token? 点击注册</a>
+            <span style="margin: 0 12px; color: #97a272;">|</span>
+            <a href="/">回到主页</a>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('usageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const token = formData.get('token');
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>查询中...</p>';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch(`/token/usage/${token}`);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const usedPercent = (result.total_usage / result.max_usage * 100).toFixed(1);
+                    const remaining = result.max_usage - result.total_usage;
+                    
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>📊 使用情况</h3>
+                        <div class="usage-info">
+                            <p><strong>已使用:</strong> ${result.total_usage} 次</p>
+                            <p><strong>总限额:</strong> ${result.max_usage} 次</p>
+                            <p><strong>剩余:</strong> ${remaining} 次</p>
+                            ${result.last_used ? `<p><strong>上次使用:</strong> ${new Date(result.last_used).toLocaleString('zh-CN')}</p>` : ''}
+                            <p><strong>创建时间:</strong> ${new Date(result.created_at).toLocaleString('zh-CN')}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = 
+                        `<h3>❌ 查询失败</h3><p>${result.detail}</p>`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = 
+                    `<h3>❌ 网络错误</h3><p>${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html> 

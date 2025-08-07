@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flavr - 注册</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+            max-width: 480px; 
+            margin: 40px auto; 
+            padding: 24px; 
+            background: linear-gradient(135deg, #e9edc9 0%, #e2e4d2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 48px 42px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(169, 132, 103, 0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 228, 210, 0.4);
+            width: 100%;
+        }
+        h1 { 
+            text-align: center; 
+            margin: 0 0 12px 0; 
+            font-size: 30px; 
+            font-weight: 600;
+            color: #6a6554;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6a6554;
+            font-size: 16px;
+            margin-bottom: 36px;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+        .form-group { 
+            margin: 24px 0; 
+        }
+        label { 
+            display: block; 
+            margin-bottom: 10px; 
+            font-weight: 500;
+            color: #6a6554;
+            font-size: 15px;
+        }
+        input { 
+            width: 100%; 
+            padding: 16px 18px; 
+            border: 2px solid #6a6554;
+            border-radius: 14px;
+            box-sizing: border-box;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        input:focus {
+            outline: none;
+            border-color: #6a6554;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(106, 101, 84, 0.15);
+        }
+        input::placeholder {
+            color: #c5bb9a;
+            font-weight: 400;
+        }
+        button { 
+            background: #9a9174;
+            color: white; 
+            padding: 18px 28px; 
+            border: none; 
+            border-radius: 14px;
+            cursor: pointer; 
+            width: 100%;
+            font-size: 17px;
+            font-weight: 500;
+            margin-top: 12px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        button:hover { 
+            background: #87825f;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(154, 145, 116, 0.3);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result { 
+            margin-top: 28px; 
+            padding: 18px 22px; 
+            border-radius: 14px; 
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .success { 
+            background: rgba(108, 117, 39, 0.12); 
+            color: #5a6227; 
+            border: 1px solid rgba(108, 117, 39, 0.25);
+        }
+        .error { 
+            background: rgba(169, 132, 103, 0.12); 
+            color: #8b5a3c; 
+            border: 1px solid rgba(169, 132, 103, 0.25);
+        }
+        .link {
+            text-align: center;
+            margin-top: 28px;
+        }
+        .link a {
+            color: #a98467;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        .link a:hover {
+            color: #95744e;
+            text-decoration: underline;
+        }
+
+        .token-code {
+            background: #f8f9fa !important;
+            padding: 16px !important;
+            display: block !important;
+            margin: 10px 0 !important;
+            word-break: break-all !important;
+            border-radius: 8px !important;
+            border: 1px solid #e9ecef !important;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+            font-size: 14px !important;
+            line-height: 1.4 !important;
+        }
+
+        
+        /* 移动端响应式设计 - 优化不同设备兼容性 */
+        
+        /* 大屏手机和小平板 (769px - 1024px) */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            body {
+                max-width: 520px;
+                margin: 30px auto;
+                padding: 20px;
+            }
+            .container {
+                padding: 40px 36px;
+            }
+        }
+        
+        /* 中等屏幕手机 (481px - 768px) */
+        @media (max-width: 768px) and (min-width: 481px) {
+            body {
+                margin: 20px auto;
+                padding: 16px;
+                max-width: 100%;
+            }
+            .container {
+                padding: 32px 24px;
+                border-radius: 16px;
+                box-shadow: 0 10px 25px rgba(169, 132, 103, 0.15);
+            }
+            h1 {
+                font-size: 26px;
+                margin-bottom: 8px;
+            }
+            .subtitle {
+                font-size: 15px;
+                margin-bottom: 28px;
+            }
+            input {
+                padding: 14px 16px;
+                font-size: 16px; /* 防止iOS缩放 */
+            }
+            button {
+                padding: 16px 24px;
+                font-size: 16px;
+            }
+            .token-code {
+                padding: 12px !important;
+                font-size: 13px !important;
+                word-break: break-all !important;
+                overflow-wrap: break-word !important;
+            }
+        }
+        
+        /* 小屏幕手机 (321px - 480px) */
+        @media (max-width: 480px) and (min-width: 321px) {
+            body {
+                margin: 10px auto;
+                padding: 12px;
+            }
+            .container {
+                padding: 24px 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .form-group {
+                margin: 20px 0;
+            }
+            .token-code {
+                font-size: 12px !important;
+                padding: 10px !important;
+            }
+        }
+        
+        /* 超小屏幕手机 (≤320px) - iPhone SE第一代等 */
+        @media (max-width: 320px) {
+            body {
+                margin: 8px auto;
+                padding: 8px;
+            }
+            .container {
+                padding: 20px 16px;
+                border-radius: 12px;
+            }
+            h1 {
+                font-size: 22px;
+                line-height: 1.2;
+            }
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 24px;
+            }
+            input {
+                padding: 12px 14px;
+                font-size: 16px;
+            }
+            button {
+                padding: 14px 20px;
+                font-size: 15px;
+            }
+            .token-code {
+                font-size: 11px !important;
+                padding: 8px !important;
+                line-height: 1.3 !important;
+            }
+            .form-group {
+                margin: 16px 0;
+            }
+        }
+        
+
+        
+        /* 横屏模式优化 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                margin: 5px auto;
+                padding: 8px;
+            }
+            .container {
+                padding: 16px 20px;
+            }
+            h1 {
+                font-size: 20px;
+                margin-bottom: 6px;
+            }
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 16px;
+            }
+            .form-group {
+                margin: 12px 0;
+            }
+        }
+        
+        /* 使用说明链接样式 */
+        .usage-guide-link:hover {
+            color: #95744e !important;
+            text-decoration-color: #95744e !important;
+            background: rgba(169, 132, 103, 0.05) !important;
+            border-radius: 4px;
+            padding: 2px 4px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽 开启美味收藏 </h1>
+        <p class="subtitle">注册后获取专属 Token，用于自动保存菜谱的快捷指令</p>
+        
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="name">你的昵称: </label>
+                <input type="text" id="name" name="name" required placeholder="请输入你在社群里的昵称">
+            </div>
+            <div class="form-group">
+                <label for="wechat_id">你的微信号: </label>
+                <input type="text" id="wechat_id" name="wechat_id" required placeholder="请输入你的微信号，用于核实社群成员身份">
+            </div>
+            <div class="form-group">
+                <label for="secret">厨房通行证🪪:</label>
+                <input type="text" id="secret" name="secret" required placeholder="输入你的通行口令，解锁专属收藏权限">
+            </div>
+
+            <button type="submit">✨ 芝麻开门 ✨</button>
+        </form>
+        
+        <div id="result" style="display: none;"></div>
+        
+        <div class="link">
+            <a href="/usage">已有Token? 查看使用情况</a>
+            <span style="margin: 0 12px; color: #c5bb9a;">|</span>
+            <a href="/">回到主页</a>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>处理中...</p>';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = 
+                        `<h3>${result.message}</h3>
+                         <p>🔐 本次解锁成功，你已获得<strong>${result.max_usage}次</strong>使用次数！</p>
+                         <p><strong>🔑 你的专属 Token:</strong></p>
+                         <code class="token-code">${result.token}</code>
+                         <p><strong>⚠️ 重要提醒:</strong> 请立即复制并保存好你的 Token，<br>这是你唯一的访问凭证，页面刷新后将无法再次查看。</p>
+                         <div style="text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(106, 101, 84, 0.2);">
+                             <a href="https://icny960v9oe0.feishu.cn/wiki/RRb1wLnIMiEB6ckEP9zcRrc4nbe?from=from_copylink" target="_blank" class="usage-guide-link" style="color: #a98467; text-decoration: underline; text-decoration-color: rgba(169, 132, 103, 0.3); font-weight: normal; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
+                                 🔍 如何使用 Token？点我看看
+                             </a>
+                         </div>`;
+                    document.getElementById('registerForm').style.display = 'none';
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = 
+                        `<h3>❌ 注册失败</h3><p>${result.detail}</p>`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = 
+                    `<h3>❌ 网络错误</h3><p>${error.message}</p>`;
+            }
+        });
+        
+
+    </script>
+
+</body>
+</html> 

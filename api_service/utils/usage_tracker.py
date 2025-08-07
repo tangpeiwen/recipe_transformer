@@ -90,13 +90,14 @@ class UsageTracker:
             LOGGER.error(f"Error getting token usage: {e}")
             return None
     
-    def create_token_for_user(self, user_name: str, wechat_id: str, max_usage: int = 50) -> str:
+    def create_token_for_user(self, user_name: str, wechat_id: str, secret_code: str, max_usage: int = 50) -> str:
         """为用户创建 token 并记录用户信息"""
         token = secrets.token_urlsafe(16)
         
         user_doc = {
             "name": user_name,
             "wechat_id": wechat_id,
+            "secret_code": secret_code,
             "token": token,
             "max_usage": max_usage,
             "total_usage": 0,
