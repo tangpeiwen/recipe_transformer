@@ -25,3 +25,4 @@ dependencies:
       - google-maps-places
       - pymongo[srv]
       - cloudinary
+      - Jinja2
