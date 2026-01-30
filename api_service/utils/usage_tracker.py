@@ -19,10 +19,26 @@ class UsageTracker:
         self.tokens_collection = self.db.tokens  # 集合名称（相当于表）
         self.users_collection = self.db.users  # 新增用户信息集合
         
-        # 创建索引以提高查询性能
-        self.tokens_collection.create_index("token", unique=True)
-        self.users_collection.create_index("token", unique=True)
-        self.users_collection.create_index("wechat_id", unique=True)
+        # 创建索引以提高查询性能（如果已存在则跳过）
+        try:
+            self.tokens_collection.create_index("token", unique=True)
+        except Exception as e:
+            LOGGER.debug(f"Token index may already exist: {e}")
+            
+        try:
+            self.users_collection.create_index("token", unique=True, sparse=True)
+        except Exception as e:
+            LOGGER.debug(f"User token index may already exist: {e}")
+            
+        try:
+            self.users_collection.create_index("wechat_id", unique=True, sparse=True)
+        except Exception as e:
+            LOGGER.debug(f"WeChat ID index may already exist: {e}")
+            
+        try:
+            self.users_collection.create_index("database_id", unique=True, sparse=True)
+        except Exception as e:
+            LOGGER.debug(f"Database ID index may already exist: {e}")
         
     def create_token(self, max_usage: int = 100) -> str:
         """创建新的 token"""
@@ -231,6 +247,54 @@ class UsageTracker:
         except Exception as e:
             LOGGER.error(f"Error getting user by wechat: {e}")
             return None
+
+    def check_database_usage(self, database_id: str, max_usage: int = 50) -> bool:
+        """检查并增加基于 database_id 的使用次数
+        
+        Args:
+            database_id: Notion 数据库 ID
+            max_usage: 最大使用次数，默认 50
+            
+        Returns:
+            bool: 如果可以使用返回 True，超过限制返回 False
+        """
+        try:
+            # 查找 database_id 记录
+            db_doc = self.users_collection.find_one({"database_id": database_id})
+            
+            if not db_doc:
+                # 首次使用，创建记录
+                new_doc = {
+                    "database_id": database_id,
+                    "max_usage": max_usage,
+                    "total_usage": 1,
+                    "created_at": datetime.now(),
+                    "last_used": datetime.now()
+                }
+                self.users_collection.insert_one(new_doc)
+                LOGGER.info(f"Created new database usage record: {database_id}")
+                return True
+            
+            # 检查使用限制
+            if db_doc["total_usage"] >= db_doc["max_usage"]:
+                LOGGER.warning(f"Database usage limit exceeded: {database_id} ({db_doc['total_usage']}/{db_doc['max_usage']})")
+                return False
+            
+            # 更新使用次数
+            self.users_collection.update_one(
+                {"database_id": database_id},
+                {
+                    "$inc": {"total_usage": 1},
+                    "$set": {"last_used": datetime.now()}
+                }
+            )
+            
+            LOGGER.info(f"Database usage updated: {database_id} ({db_doc['total_usage'] + 1}/{db_doc['max_usage']})")
+            return True
+            
+        except Exception as e:
+            LOGGER.error(f"Error checking database usage: {e}")
+            return False
 
     def close(self):
         """关闭数据库连接"""

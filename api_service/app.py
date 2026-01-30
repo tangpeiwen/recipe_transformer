@@ -81,7 +81,7 @@ def get_recipe_info(pasted_text: str) -> Dict[str, Any]:
 
 
 # 创建一个后台任务函数
-async def process_recipe_task(pasted_text: str, notion_api_key: str, database_id: str, token: str):
+async def process_recipe_task(pasted_text: str, notion_api_key: str, database_id: str):
     """在后台处理食谱"""
     try:
         LOGGER.info(f"Background processing recipe for database: {database_id}")
@@ -95,7 +95,7 @@ async def process_recipe_task(pasted_text: str, notion_api_key: str, database_id
 
 @APP.post("/recipe")
 async def process_recipe(
-    request: RecipeRequest, background_tasks: BackgroundTasks, token: str = Header(...)
+    request: RecipeRequest, background_tasks: BackgroundTasks
 ) -> Dict[str, Any]:
     """处理食谱内容并保存到 Notion 数据库
 
@@ -110,16 +110,17 @@ async def process_recipe(
     - title: 菜谱标题（如果能提取到）
     """
     try:
-        # 检查 token 使用限制
-        if not usage_tracker.check_token_usage(token):
-            raise HTTPException(status_code=403, detail="Token invalid or usage limit exceeded")
-
+        # 检查必填字段
         if not request.pasted_text:
-            raise HTTPException(status_code=400, detail="Empty content")
+            raise HTTPException(status_code=400, detail="食谱内容不能为空")
         if not request.notion_api_key:
-            raise HTTPException(status_code=400, detail="Notion API key is required")
+            raise HTTPException(status_code=400, detail="Notion API key 是必需的")
         if not request.database_id:
-            raise HTTPException(status_code=400, detail="Database ID is required")
+            raise HTTPException(status_code=400, detail="Database ID 是必需的")
+
+        # 检查 database_id 使用限制（每个数据库 50 次）
+        if not usage_tracker.check_database_usage(request.database_id, max_usage=50):
+            raise HTTPException(status_code=403, detail="您已使用完 50 次额度")
 
         LOGGER.info(f"Received recipe request for database: {request.database_id}")
 
@@ -129,11 +130,11 @@ async def process_recipe(
 
         # 添加后台任务
         background_tasks.add_task(
-            process_recipe_task, request.pasted_text, request.notion_api_key, request.database_id, token
+            process_recipe_task, request.pasted_text, request.notion_api_key, request.database_id
         )
 
         # 立即返回响应，包含标题信息
-        response = {"status": "success", "message": "Recipe processing started in background"}
+        response = {"status": "success", "message": "食谱正在后台处理中"}
         
         # 如果成功提取到信息，添加到响应中
         if "error" not in recipe_info:
@@ -145,6 +146,8 @@ async def process_recipe(
         LOGGER.info(f"Response: {response}")
         return response
 
+    except HTTPException:
+        raise
     except Exception as e:
         LOGGER.error(f"Request handling failed: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
