@@ -18,6 +18,7 @@ class UsageTracker:
         self.db = self.client.recipe_db  # 数据库名称
         self.tokens_collection = self.db.tokens  # 集合名称（相当于表）
         self.users_collection = self.db.users  # 新增用户信息集合
+        self.database_usage_collection = self.db.database_usage  # database_id 使用记录集合
         
         # 创建索引以提高查询性能（如果已存在则跳过）
         try:
@@ -26,7 +27,7 @@ class UsageTracker:
             LOGGER.debug(f"Token index may already exist: {e}")
             
         try:
-            self.users_collection.create_index("token", unique=True, sparse=True)
+            self.users_collection.create_index("token", unique=True)
         except Exception as e:
             LOGGER.debug(f"User token index may already exist: {e}")
             
@@ -36,7 +37,7 @@ class UsageTracker:
             LOGGER.debug(f"WeChat ID index may already exist: {e}")
             
         try:
-            self.users_collection.create_index("database_id", unique=True, sparse=True)
+            self.database_usage_collection.create_index("database_id", unique=True)
         except Exception as e:
             LOGGER.debug(f"Database ID index may already exist: {e}")
         
@@ -260,7 +261,7 @@ class UsageTracker:
         """
         try:
             # 查找 database_id 记录
-            db_doc = self.users_collection.find_one({"database_id": database_id})
+            db_doc = self.database_usage_collection.find_one({"database_id": database_id})
             
             if not db_doc:
                 # 首次使用，创建记录
@@ -271,7 +272,7 @@ class UsageTracker:
                     "created_at": datetime.now(),
                     "last_used": datetime.now()
                 }
-                self.users_collection.insert_one(new_doc)
+                self.database_usage_collection.insert_one(new_doc)
                 LOGGER.info(f"Created new database usage record: {database_id}")
                 return True
             
@@ -281,7 +282,7 @@ class UsageTracker:
                 return False
             
             # 更新使用次数
-            self.users_collection.update_one(
+            self.database_usage_collection.update_one(
                 {"database_id": database_id},
                 {
                     "$inc": {"total_usage": 1},
