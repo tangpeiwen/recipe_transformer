@@ -86,7 +86,7 @@ def create_notion_recipe(
     source: str,
     recipe: Optional[Dict],
     content_type: str,
-    url: str,
+    url: Optional[str],
     notion_api_key: str,
     database_id: str,
     content_blocks: Optional[List[ContentBlock]] = None,
@@ -102,9 +102,11 @@ def create_notion_recipe(
         "Content Type": {"select": {"name": content_type}},
         "主要原料": {"multi_select": [{"name": ingredient} for ingredient in recipe["ingredients"]]},
         "调料": {"multi_select": [{"name": seasoning} for seasoning in recipe["seasonings"]]},
-        "原文链接": {"url": url},
         "Tips": {"rich_text": [{"type": "text", "text": {"content": recipe["special_tips"]}}]},
     }
+
+    if url:
+        properties["原文链接"] = {"url": url}
 
     if recipe.get("type"):
         properties["类型"] = {"select": {"name": recipe["type"]}}

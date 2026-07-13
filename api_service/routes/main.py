@@ -40,11 +40,11 @@ def get_recipe_info(pasted_text: str) -> Dict[str, Any]:
 
         # 提取URL
         url = source.extract_url(pasted_text)
-        if not url:
+        if not url and not getattr(source, "allows_empty_url", False):
             return {"error": "Failed to extract URL"}
 
         # 提取内容（包含标题）
-        content = source.extract_content(url)
+        content = source.extract_content(url or pasted_text)
         if not content:
             return {"error": "Failed to extract content"}
 

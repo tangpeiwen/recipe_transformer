@@ -3,6 +3,7 @@ from .base import ContentSource
 from .wechat import WechatSource
 from .xhs import XiaohongshuSource
 from .douban import DoubanSource
+from .plain_text import PlainTextSource
 
 __all__ = [
     "ContentSourceFactory",
@@ -10,5 +11,6 @@ __all__ = [
     "WechatSource",
     "XiaohongshuSource",
     "DoubanSource",
+    "PlainTextSource",
     "YoutubeSource",
 ]

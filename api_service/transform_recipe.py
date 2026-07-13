@@ -25,7 +25,7 @@ def main(
         # 提取URL
         LOGGER.info("Extracting URL")
         url = source.extract_url(pasted_text)
-        if not url:
+        if not url and not getattr(source, "allows_empty_url", False):
             LOGGER.error("Failed to extract URL from text")
             return {"error": "Failed to extract URL"}
         LOGGER.debug(f"Extracted URL: {url}")
@@ -33,7 +33,7 @@ def main(
         # 提取内容
         LOGGER.info("Extracting content")
         # title, images, description = source.extract_content(url)
-        content = source.extract_content(url)
+        content = source.extract_content(url or pasted_text)
         # LOGGER.info(f"Extracted content: {content[:20]}")
         if not content:
             LOGGER.error("Failed to extract content")

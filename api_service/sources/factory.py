@@ -7,6 +7,7 @@ from .xhs import XiaohongshuSource
 from .douban import DoubanSource
 from .youtube import YouTubeSource
 from .xiachufang import XiachufangSource
+from .plain_text import PlainTextSource
 
 LOGGER = logging.getLogger(__name__)
 
@@ -31,5 +32,8 @@ class ContentSourceFactory:
         elif "xiachufang.com" in text:
             LOGGER.info("Creating XiachufangSource")
             return XiachufangSource()
+        elif text.strip():
+            LOGGER.info("Creating PlainTextSource")
+            return PlainTextSource()
         LOGGER.warning(f"No matching source found for text: {text}")  # 添加日志
         return None
