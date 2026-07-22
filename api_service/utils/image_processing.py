@@ -4,6 +4,7 @@ import os
 import time
 from urllib.parse import urlparse
 from io import BytesIO
+from html import unescape
 from PIL import Image
 import requests
 import cloudinary
@@ -25,6 +26,11 @@ cloudinary.config(
 
 LOGGER = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+
+
+def normalize_media_url(url: str) -> str:
+    """清理 HTML 转义后的媒体 URL。"""
+    return unescape(str(url)).strip().replace("&amp;", "&").replace("?amp;", "?").replace("&amp%3B", "&")
 
 
 def compress_image(image_content: bytes, max_size: int = 800) -> bytes:
@@ -149,3 +155,31 @@ def process_image_urls(image_urls: List[str], folder_name: str = "notion_recipes
         uploaded_urls.append(cloudinary_url)
         LOGGER.info(f"Image processed. Cloudinary URL: {cloudinary_url}")
     return uploaded_urls
+
+
+def upload_video_to_cloudinary(video_url: str, folder_name: str = "notion_recipes/videos", max_retries: int = 2) -> str:
+    """将视频上传到 Cloudinary，失败时返回原始 URL。"""
+    for attempt in range(max_retries):
+        try:
+            url_str = normalize_media_url(video_url)
+            LOGGER.info(f"Attempting video URL upload to Cloudinary: {url_str}")
+            upload_result = cloudinary.uploader.upload(
+                url_str,
+                folder=folder_name,
+                resource_type="video",
+            )
+            LOGGER.info(f"Video uploaded to Cloudinary successfully: {upload_result['secure_url']}")
+            return upload_result["secure_url"]
+        except Exception as e:
+            LOGGER.error(f"Video upload attempt {attempt + 1} failed: {e}")
+            if attempt == max_retries - 1:
+                LOGGER.error(f"Failed to upload video to Cloudinary after {max_retries} attempts: {video_url}")
+                return str(video_url)
+            time.sleep(2**attempt)
+
+    return str(video_url)
+
+
+def process_video_url(video_url: str, folder_name: str = "notion_recipes/videos") -> str:
+    """处理视频 URL，上传到 Cloudinary。"""
+    return upload_video_to_cloudinary(video_url, folder_name)

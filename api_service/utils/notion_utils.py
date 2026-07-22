@@ -92,6 +92,7 @@ def create_notion_recipe(
     content_blocks: Optional[List[ContentBlock]] = None,
     image_urls: Optional[List[str]] = None,
     description: Optional[str] = None,
+    video_url: Optional[str] = None,
 ) -> Dict:
     # 使用传入的 API key 创建 Notion 客户端
     notion = get_notion_client(notion_api_key)
@@ -115,6 +116,34 @@ def create_notion_recipe(
     new_page = notion.pages.create(parent={"database_id": database_id}, properties=properties)
 
     children = []
+
+    if video_url:
+        children.extend(
+            [
+                {
+                    "object": "block",
+                    "type": "heading_2",
+                    "heading_2": {"rich_text": [{"type": "text", "text": {"content": "视频"}}]},
+                },
+                {
+                    "object": "block",
+                    "type": "video",
+                    "video": {"type": "external", "external": {"url": video_url}},
+                },
+                {
+                    "object": "block",
+                    "type": "paragraph",
+                    "paragraph": {
+                        "rich_text": [
+                            {
+                                "type": "text",
+                                "text": {"content": "Cloudinary 视频链接", "link": {"url": video_url}},
+                            }
+                        ]
+                    },
+                },
+            ]
+        )
 
     # 如果是微信公众号内容，处理微信文章的原始内容
     if source == "微信公众号" and content_blocks:

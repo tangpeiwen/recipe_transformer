@@ -2,7 +2,7 @@ from typing import Dict, Any
 import logging
 
 from .sources.factory import ContentSourceFactory
-from .utils.image_processing import process_image_urls
+from .utils.image_processing import process_image_urls, process_video_url
 from .utils.notion_utils import create_notion_recipe
 from .utils.recipe_processor import process_recipe
 
@@ -39,13 +39,14 @@ def main(
             LOGGER.error("Failed to extract content")
             return {"error": "Failed to extract content"}
 
-        title = content["title"]
+        title = content.get("title") or "未命名菜谱"
         LOGGER.info(f"Extracted title: {title}")
-        images = content["images"]
-        description = content["description"]
+        images = content.get("images") or []
+        description = content.get("description") or ""
+        video_url = content.get("video_url")
         LOGGER.info(f"Extracted description: {description[:20]}")
 
-        content_type = content["type"]
+        content_type = content.get("type") or "图文"
         
         # 获取内容块
         content_blocks = content.get("content_blocks", [])
@@ -55,6 +56,12 @@ def main(
         LOGGER.info("Processing images")
         uploaded_urls = process_image_urls(images, folder_name=source.get_source_name())
         LOGGER.debug(f"Uploaded {len(uploaded_urls)} images")
+
+        uploaded_video_url = None
+        if video_url:
+            LOGGER.info("Processing video")
+            uploaded_video_url = process_video_url(video_url, folder_name=f"{source.get_source_name()}/videos")
+            LOGGER.debug(f"Processed video URL: {uploaded_video_url}")
 
         # 如果是下厨房内容，直接使用提取的结构化数据
         if source.get_source_name() == "下厨房":
@@ -107,6 +114,7 @@ def main(
                 image_urls=all_image_urls,
                 description=description,
                 content_blocks=content_blocks,
+                video_url=uploaded_video_url,
             )
             LOGGER.info("Successfully created Notion page")
             
@@ -119,25 +127,32 @@ def main(
             
         elif content_type == "视频":
             LOGGER.info("Processing video content")
-            empty_recipe = {
-                "type": "",
-                "ingredients": [],
-                "seasonings": [],
-                "special_tips": "",
-                "ingredients_with_quantity": [],
-                "seasonings_with_quantity": [],  # 添加这个键
-                "steps": [],  # 如果后面还有用到 steps
-            }
+            if description:
+                recipe_data = process_recipe(description)
+                LOGGER.debug(f"Processed video description recipe data: {recipe_data}")
+
+            if not description or not recipe_data:
+                recipe_data = {
+                    "type": "",
+                    "ingredients": [],
+                    "seasonings": [],
+                    "special_tips": "",
+                    "ingredients_with_quantity": [],
+                    "seasonings_with_quantity": [],
+                    "steps": [],
+                }
+
             new_page = create_notion_recipe(
                 title,
                 source.get_source_name(),
-                empty_recipe,
+                recipe_data,
                 content_type=content_type,
                 url=url,
                 notion_api_key=notion_api_key,
                 database_id=database_id,
                 image_urls=uploaded_urls,
                 description=description,
+                video_url=uploaded_video_url,
             )
             LOGGER.info("Successfully created Notion page")
             LOGGER.debug(f"Notion page URL: {new_page.get('url', '')}")
@@ -161,6 +176,7 @@ def main(
                 image_urls=uploaded_urls,
                 description=description,
                 content_blocks=content_blocks,
+                video_url=uploaded_video_url,
                 # content_blocks=content.get("content_blocks", []),  # 添加这行
             )
             LOGGER.info("Successfully created Notion page")
