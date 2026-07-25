@@ -5,9 +5,27 @@ from .sources.factory import ContentSourceFactory
 from .utils.image_processing import process_image_urls, process_video_url
 from .utils.notion_utils import create_notion_recipe
 from .utils.recipe_processor import process_recipe
+from .utils.video_transcription import transcribe_video_url
 
 LOGGER = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+
+
+def _build_video_analysis_text(title: str, description: str, transcript: str = "") -> str:
+    parts = [f"标题：{title}"]
+    if description:
+        parts.append(f"原文描述：\n{description}")
+    if transcript:
+        parts.append(f"视频口播转写：\n{transcript}")
+    return "\n\n".join(parts)
+
+
+def _build_notion_description(description: str, transcript: str = "") -> str:
+    if not transcript:
+        return description
+    if not description:
+        return f"视频口播转写：\n{transcript}"
+    return f"{description}\n\n视频口播转写：\n{transcript}"
 
 
 def main(
@@ -58,10 +76,14 @@ def main(
         LOGGER.debug(f"Uploaded {len(uploaded_urls)} images")
 
         uploaded_video_url = None
+        video_transcript = ""
         if video_url:
             LOGGER.info("Processing video")
             uploaded_video_url = process_video_url(video_url, folder_name=f"{source.get_source_name()}/videos")
             LOGGER.debug(f"Processed video URL: {uploaded_video_url}")
+            video_transcript = transcribe_video_url(uploaded_video_url) or ""
+
+        notion_description = _build_notion_description(description, video_transcript)
 
         # 如果是下厨房内容，直接使用提取的结构化数据
         if source.get_source_name() == "下厨房":
@@ -112,7 +134,7 @@ def main(
                 notion_api_key=notion_api_key,
                 database_id=database_id,
                 image_urls=all_image_urls,
-                description=description,
+                description=notion_description,
                 content_blocks=content_blocks,
                 video_url=uploaded_video_url,
             )
@@ -127,11 +149,12 @@ def main(
             
         elif content_type == "视频":
             LOGGER.info("Processing video content")
-            if description:
-                recipe_data = process_recipe(description)
+            analysis_text = _build_video_analysis_text(title, description, video_transcript)
+            if description or video_transcript:
+                recipe_data = process_recipe(analysis_text)
                 LOGGER.debug(f"Processed video description recipe data: {recipe_data}")
 
-            if not description or not recipe_data:
+            if not (description or video_transcript) or not recipe_data:
                 recipe_data = {
                     "type": "",
                     "ingredients": [],
@@ -151,7 +174,7 @@ def main(
                 notion_api_key=notion_api_key,
                 database_id=database_id,
                 image_urls=uploaded_urls,
-                description=description,
+                description=notion_description,
                 video_url=uploaded_video_url,
             )
             LOGGER.info("Successfully created Notion page")
@@ -174,7 +197,7 @@ def main(
                 notion_api_key=notion_api_key,
                 database_id=database_id,
                 image_urls=uploaded_urls,
-                description=description,
+                description=notion_description,
                 content_blocks=content_blocks,
                 video_url=uploaded_video_url,
                 # content_blocks=content.get("content_blocks", []),  # 添加这行

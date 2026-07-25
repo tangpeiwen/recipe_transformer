@@ -23,13 +23,15 @@ class XiaohongshuSource(ContentSource):
         match = re.search(xhs_pattern, pasted_text)
 
         if match:
-            return match.group(1)
+            return self._clean_shared_url(match.group(1))
 
         # 处理 xhslink.com 短链接
-        xhslink_pattern = r"(xhslink\.com/[^\s，]+)"
-        match = re.search(xhslink_pattern, pasted_text)
+        xhslink_pattern = r"((?:https?://)?(?:www\.)?xhslink\.(?:com|cn)/[^\s，。]+)"
+        match = re.search(xhslink_pattern, pasted_text, re.IGNORECASE)
         if match:
-            short_url = "https://" + match.group(1)
+            short_url = self._clean_shared_url(match.group(1))
+            if not short_url.startswith(("http://", "https://")):
+                short_url = "https://" + short_url
             LOGGER.info(f"Found xhslink short URL: {short_url}")
             # 获取重定向后的最终URL
             final_url = self.get_final_url(short_url)
@@ -44,7 +46,10 @@ class XiaohongshuSource(ContentSource):
         url_pattern = r"(https?://[^，\s]+)"
         match = re.search(url_pattern, pasted_text)
 
-        return match.group(1) if match else None
+        return self._clean_shared_url(match.group(1)) if match else None
+
+    def _clean_shared_url(self, url: str) -> str:
+        return url.strip().rstrip("。.,，)")
 
     def get_final_url(self, short_url: str) -> Optional[str]:
         try:

@@ -49,7 +49,7 @@ class XhsRegistrationRequest(BaseModel):
 @APP.get("/", response_class=HTMLResponse)
 async def root(request: Request):
     """欢迎页面"""
-    return templates.TemplateResponse("home.html", {"request": request})
+    return templates.TemplateResponse(request, "home.html")
 
 
 def get_recipe_info(pasted_text: str) -> Dict[str, Any]:
@@ -174,7 +174,7 @@ async def get_token_usage(token: str):
 @APP.get("/register", response_class=HTMLResponse)
 async def registration_page(request: Request):
     """用户注册页面"""
-    return templates.TemplateResponse("register.html", {"request": request})
+    return templates.TemplateResponse(request, "register.html")
 
 
 def validate_secret_and_get_usage(secret: str) -> tuple[bool, int]:
@@ -239,19 +239,19 @@ async def register_user(request: UserRegistrationRequest) -> Dict[str, Any]:
 @APP.get("/register/xhs", response_class=HTMLResponse)
 async def xhs_registration_page(request: Request):
     """小红书用户注册页面"""
-    return templates.TemplateResponse("register_xhs.html", {"request": request})
+    return templates.TemplateResponse(request, "register_xhs.html")
 
 
 @APP.get("/usage/xhs", response_class=HTMLResponse)
 async def xhs_usage_check_page(request: Request):
     """XHS用户专用的Token使用情况查询页面"""
-    return templates.TemplateResponse("usage_xhs.html", {"request": request})
+    return templates.TemplateResponse(request, "usage_xhs.html")
 
 
 @APP.get("/usage", response_class=HTMLResponse)
 async def usage_check_page(request: Request):
     """Token使用情况查询页面"""
-    return templates.TemplateResponse("usage.html", {"request": request})
+    return templates.TemplateResponse(request, "usage.html")
 
 
 if __name__ == "__main__":
